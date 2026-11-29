@@ -1,5 +1,6 @@
 import { useLanguage } from '../context/LanguageContext';
 import ExplanationCard from './ExplanationCard';
+import ListenExplanations from './ListenExplanations';
 
 const fill = (text, values) =>
   Object.keys(values).reduce(
@@ -21,6 +22,7 @@ function ExplanationSection({ values }) {
     <section className="expl-section">
       <h2>{t('explTitle')}</h2>
       <p className="hint">{t('explIntro')}</p>
+      <ListenExplanations values={values} />
 
       {needAttention.map((item) => (
         <ExplanationCard key={item.id} item={item} />
