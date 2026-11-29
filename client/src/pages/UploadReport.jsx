@@ -246,6 +246,20 @@ function UploadReport() {
               )}
             </label>
             {imageSelected && <p className="hint">{t('photoTip')}</p>}
+            <div className="cam-row">
+              <label className="btn-outline cam-btn">
+                <i className="fa-solid fa-camera"></i>
+                {t('camTake')}
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => chooseFile(e.target.files[0])}
+                  disabled={uploading}
+                  hidden
+                />
+              </label>
+            </div>
           </div>
 
           <div className="ai-option">

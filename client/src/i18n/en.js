@@ -9,6 +9,7 @@ const en = {
   name: 'Full name',
   dashboard: 'Dashboard',
   upload: 'Upload report',
+  camTake: 'Take a photo of the report',
   ogTitle: 'Original report',
   ogOpen: 'Open in a new tab',
   ogHint: 'Compare each value with the original. Check every value that is marked to verify',

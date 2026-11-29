@@ -4558,3 +4558,7 @@ cat > src/i18n/en_add.tmp <<'EOF'
 .orig-frame{width:100%;height:70vh;border:0;border-radius:8px;background:var(--off-white)}
 .orig-img{width:100%;height:auto;max-height:75vh;object-fit:contain;border-radius:8px;display:block;background:var(--off-white)}
 @media (max-width:980px){.orig-layout.has-orig{grid-template-columns:1fr}.orig-panel{position:static}}
+
+.cam-row{display:none;margin-top:12px}
+.cam-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+@media (pointer:coarse){.cam-row{display:block}}
