@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import AnimatedLogo from './AnimatedLogo';
+import TextSize from './TextSize';
 
 const patientLinks = [
   { to: '/dashboard', label: 'dbNav' },
@@ -97,6 +98,7 @@ function Navbar() {
           </div>
 
           <div className="nav-actions">
+            <TextSize />
             <button
               type="button"
               className="lang-pill"
