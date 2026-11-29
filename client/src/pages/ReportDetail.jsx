@@ -8,6 +8,7 @@ import DoctorNotice from '../components/DoctorNotice';
 import ShareDoctors from '../components/ShareDoctors';
 import OriginalFile from '../components/OriginalFile';
 import AskReport from '../components/AskReport';
+import DoctorQuestions from '../components/DoctorQuestions';
 import ValueTable from '../components/ValueTable';
 import ExplanationSection from '../components/ExplanationSection';
 
@@ -176,6 +177,8 @@ function ReportDetail() {
       </div>
 
       <ExplanationSection values={values} />
+
+      <DoctorQuestions values={values} />
 
       <AskReport reportId={id} />
 

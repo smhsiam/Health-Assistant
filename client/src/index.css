@@ -4562,3 +4562,10 @@ cat > src/i18n/en_add.tmp <<'EOF'
 .cam-row{display:none;margin-top:12px}
 .cam-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 @media (pointer:coarse){.cam-row{display:block}}
+
+.dq-box{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:24px}
+.dq-box h3{margin:0 0 4px;color:var(--primary)}
+.dq-list{margin:14px 0 0;padding-left:22px}
+.dq-list li{margin:0 0 12px;line-height:1.6;color:var(--black)}
+.dq-list li::marker{color:#E8825A;font-weight:700}
+.dq-actions{margin-top:8px}
