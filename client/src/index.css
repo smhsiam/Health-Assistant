@@ -4573,3 +4573,5 @@ cat > src/i18n/en_add.tmp <<'EOF'
 .ls-row{margin:8px 0 16px}
 .ls-btn{display:inline-flex;align-items:center;gap:8px}
 .ls-btn:disabled{opacity:0.55;cursor:not-allowed}
+
+.offline-bar{background:#F59E7B;color:#0F3D47;text-align:center;padding:8px 16px;font-weight:700;font-size:0.9rem}

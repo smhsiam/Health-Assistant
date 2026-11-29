@@ -9,6 +9,7 @@ const en = {
   name: 'Full name',
   dashboard: 'Dashboard',
   upload: 'Upload report',
+  ofNotice: 'You are offline. The app opens, but your reports and results need an internet connection.',
   lsListen: 'Listen to the explanations',
   lsStop: 'Stop listening',
   lsNoVoice: 'This device has no voice for this language, so it cannot read the text aloud. A phone with a Bangla voice installed may work.',

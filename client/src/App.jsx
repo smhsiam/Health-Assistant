@@ -23,6 +23,7 @@ import NotFound from './pages/NotFound';
 import Dashboard from './pages/Dashboard';
 import WhyChooseUs from './components/WhyChooseUs';
 import { useLanguage } from './context/LanguageContext';
+import OfflineBar from './components/OfflineBar';
 
 const authPaths = ['/login', '/register', '/register-doctor'];
 const patientRoles = ['patient', 'admin'];
@@ -48,6 +49,7 @@ function App() {
 
   return (
     <>
+      <OfflineBar />
       {!hideLayout && <Navbar />}
       <main>
         <Routes>
