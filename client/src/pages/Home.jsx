@@ -4,7 +4,6 @@ import { useLanguage } from '../context/LanguageContext';
 import AnimatedText from '../components/AnimatedText';
 import StorySection from '../components/StorySection';
 import RotatingPill from '../components/RotatingPill';
-import CategoryCards from '../components/CategoryCards';
 
 const SLIDE_MS = 6500;
 const HERO_MS = 5500;
@@ -543,73 +542,7 @@ function Home() {
         </div>
       </section>
 
-      <CategoryCards />
-
       <div className="container landing-rest">
-        <section className="section">
-          <div className="stats">
-            {stats.map((item, i) => (
-              <div
-                className="stat reveal"
-                key={item.label}
-                style={{ transitionDelay: `${i * 90}ms` }}
-              >
-                <div className="stat-number">
-                  <Counter end={item.end} suffix={item.suffix} />
-                </div>
-                <p>{t(item.label)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="section-head reveal">
-            <AnimatedText text={t('howTitle')} />
-            <p>{t('howSub')}</p>
-          </div>
-
-          <div className="steps">
-            {steps.map((step, i) => (
-              <div
-                className="card card-lift step reveal"
-                key={step.title}
-                style={{ transitionDelay: `${i * 100}ms` }}
-              >
-                <span className="step-number">0{i + 1}</span>
-                <div className="step-icon">
-                  <i className={`fa-solid ${step.icon}`}></i>
-                </div>
-                <h3>{t(step.title)}</h3>
-                <p>{t(step.text)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="section-head reveal">
-            <AnimatedText text={t('safetyTitle')} />
-            <p>{t('safetySub')}</p>
-          </div>
-
-          <div className="safety-grid">
-            {safety.map((item, i) => (
-              <div
-                className="card card-lift safety-card reveal"
-                key={item.title}
-                style={{ transitionDelay: `${i * 100}ms` }}
-              >
-                <div className="safety-icon">
-                  <i className={`fa-solid ${item.icon}`}></i>
-                </div>
-                <h3>{t(item.title)}</h3>
-                <p>{t(item.text)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <StorySection />
 
         <section className="cta reveal">
