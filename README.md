@@ -17,7 +17,7 @@ Health Assistant is a reading aid, not a medical opinion. The system never diagn
 
 | Name | Student ID | Role |
 |---|---|---|
-| MD. Huzaifa Orfa Siam Uddin (Team Leader) | 11230321258 | AI integration, data, database, QA, documentation and deployment |
+| MD. Huzaifa Orfa Siam Uddin (Team Leader) | 11230321258 | AI Integration, Data, Database, QA, Documentation and Deployment |
 | MD Tanzir Rana Rubence | 11230321262 | Backend |
 | Mahim Islam Medul | 11230321409 | Frontend |
 
