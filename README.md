@@ -1,6 +1,6 @@
 # Health Assistant
 
-An AI medical report explainer for patients in Bangladesh. It reads laboratory reports, explains them safely in Bangla and English, and measures its own accuracy.
+An AI medical report explainer for patients in Bangladesh. It reads laboratory reports, marks each value by fixed rules, and explains the result in simple Bangla and English.
 
 Course: CSE4104, AI-Based Software Project Development
 Section: 7B
@@ -11,103 +11,111 @@ Submitted to: Md. Riaz Mahmud, Assistant Professor, Department of Computer Scien
 
 ## Important notice
 
-Health Assistant is a reading aid, not a medical opinion. The AI never diagnoses, never suggests medicine, and always advises the user to consult a doctor. High, low and normal flags are decided by fixed rules in code, never by the AI model.
+Health Assistant is a reading aid, not a medical opinion. The system never diagnoses and never suggests medicine, and every result tells the user to consult a doctor. High, low and normal flags and urgent values are decided by fixed rules in code, never by an AI model.
 
 ## Team
 
 | Name | Student ID | Role |
 |---|---|---|
-| MD. Huzaifa Orfa Siam Uddin (Team Leader) | 11230321258 | AI integration, UI, Data, Database, QA and Documentation |
-| MD Tanzir Rana Rubence | 11230321262 | Backend |
+| MD. Huzaifa Orfa Siam Uddin (Team Leader) | 11230321258 | AI integration, data, database, QA and documentation |
+| MD Tanzir Rana Rubence | 11230321262 | Backend and deployment |
 | Mahim Islam Medul | 11230321409 | Frontend |
 
-## Objectives
+## What it does
 
-1. Build a secure web application with registration, login and report upload
-2. Extract report values accurately and flag uncertain ones for the user to verify
-3. Decide high, low or normal by fixed rules in code, never by the AI model
-4. Explain results in simple Bangla and English without diagnosis or medicine advice
-5. Raise an urgency prompt for critical values
-6. Show history and trends across reports
-7. Keep the core result view usable on slow networks
-8. Measure the system's own accuracy and safety with a hand-made answer sheet
+1. A patient uploads a typed PDF report or a photo of a report.
+2. The system reads the test names, values, units and reference ranges.
+3. Code compares each value with its reference range and marks it normal, high or low. Values in a critical range raise an urgency banner that tells the user to see a doctor soon, without naming a condition.
+4. The result is explained in simple Bangla and English, with a fixed doctor notice.
+5. Reports are saved in a private account, so values can be followed over time and shown to a verified doctor that the patient chooses.
+
+The rules table covers 18 tests in six categories: blood count, kidney, cholesterol and fats, liver, blood sugar and thyroid. A test outside the table is marked unknown and the user is asked to check it. It is never marked normal.
 
 ## Features and status
 
-| Feature | Priority | Status |
-|---|---|---|
-| Registration, login, private accounts, health profiles | Must | Done |
-| Typed PDF upload with a text parser and optional AI reading | Must | Done |
-| Photo upload (JPG, PNG) read by OCR | Could | Done |
-| Rule engine for normal, high and low values | Must | Done |
-| Critical value check and urgency banner | Must | Done |
-| Result page with flags, explanation and doctor notice | Must | Done |
-| Report history | Must | Done |
-| Confidence flag and user verification of values | Must | Done |
-| Trend charts and plain-language trend notes | Should | Done |
-| Value correction and clinician summary page | Should | Done |
-| Delete a report | Should | Done |
-| Responsive bilingual interface and landing page | Must | Done |
-| Original report shown beside extracted values | Must | Done |
-| Follow up questions about a report, answered by the AI with safety filters and rate limits | Could | Done |
-| Diet guidance, voice read-aloud, SMS summary | Should and Could | Planned |
-| Evaluation against a hand-made answer sheet | Must | In progress |
-| Deployment (Supabase, Render, Vercel) | Must | Planned |
-| New visual design and motion | Extra | Planned |
-
-### Telemedicine extension
-
-After the SRS was written we added a doctor side to the product. The SRS lists payments and appointment booking as out of scope, so this extension is a scope change and the SRS will be updated after the supervisor approves it.
-
 | Feature | Status |
 |---|---|
-| Doctor accounts with specialty, BMDC number, experience, bio and fee | Done |
-| Admin verification of doctors. Patients see only verified doctors | Done |
-| Patient controlled report sharing, with a stop sharing button | Done |
-| Doctors see only reports shared with them, read only, without the patient email | Done |
+| Registration and login for patients and doctors, with JWT, bcrypt and role based access | Done |
+| Several health profiles per account, for self and family members | Done |
+| Upload of typed PDF reports and JPG or PNG photos, up to 8 MB | Done |
+| Photo reading with OCR, English only | Done |
+| Text parser, with optional AI reading when the parser finds fewer than three values | Done |
+| Rule engine for normal, high and low flags | Done |
+| Urgent value check and urgency banner | Done |
+| Verify marks for uncertain values, and user correction of values | Done |
+| Bangla and English explanations from fixed text, and a doctor notice on every result | Done |
+| Original file stored privately and shown beside the values | Done |
+| History, trend charts with plain language change notes, and a one page clinician summary | Done |
+| Delete a report with its values, shares and stored file | Done |
+| Follow up questions about a report, answered by the AI with filters and rate limits | Done |
+| A list of questions to ask the doctor, made from the flagged values | Done |
+| Read the explanations aloud | Done, but it needs a voice for the language on the device. Computers often have no Bangla voice |
+| Camera button on the upload page for phones | Done |
+| Dashboard, landing page and a responsive Bangla and English interface | Done |
+| Installable app with a manifest, icons, a service worker and an offline notice | Done, basic |
+| Doctor accounts and profiles, with verification by an admin | Done |
+| Patient controlled report sharing with a stop sharing button | Done |
 | Written consultations between a patient and a verified doctor | Done |
-| Demo payment for the consultation fee, clearly labeled as a demo | Planned |
+| Evaluation on a hand made answer sheet | In progress |
+| Deployment on Supabase, Render and Vercel | In progress |
+| Compare two reports side by side | Planned |
+| Reports with several pages | Planned |
+| Usage counts for the admin | Planned |
 
-There are no real payments, no video calls and no prescriptions. Doctors write general notes only, and the chat page warns them not to write medicine names or doses. Patients see a notice that the messages come from a real doctor and that the chat is not for emergencies.
+Out of scope: diagnosis, medicine advice, prescriptions, video calls, real payments, appointment booking, and any medicine shop or ambulance service.
+
+## Telemedicine extension
+
+After the SRS was written, a doctor side was added. The SRS lists payments and appointment booking as out of scope, so this extension is a scope change that needs the supervisor's approval. It has no payments, no booking, no video calls and no prescriptions.
+
+1. A doctor registers with a specialty and a BMDC number. The account stays hidden from patients until an admin verifies it. The admin must compare the number with the official BMDC list.
+2. A patient chooses which verified doctor can read which report, and can stop sharing at any time. Access ends at once.
+3. A doctor reads only the reports that are shared, in a read only view without the patient's email address.
+4. A patient and a doctor can write to each other in a consultation. The chat warns doctors not to write medicine names or doses, and tells patients that a real doctor writes and that the chat is not for emergencies.
 
 ## User roles
 
-| Role | What they can do |
+| Role | What the role can do |
 |---|---|
-| Patient | Upload reports, read results, correct values, see history and trends, share reports with verified doctors, start consultations |
-| Doctor | Manage own profile, read reports shared with them, write in consultations |
+| Patient | Upload reports, read results, correct values, follow history and trends, ask questions, share reports with verified doctors, start consultations |
+| Doctor | Edit the own profile, read reports that patients share, write in consultations |
 | Admin | Verify or reject doctors. An admin cannot read other people's consultations |
+
+An account becomes an admin only through a script run on the server. There is no way to become an admin through registration.
 
 ## Technology stack
 
 | Area | Choice |
 |---|---|
-| Frontend | React, Vite, React Router, Axios, Recharts |
-| Backend | Node.js, Express |
+| Frontend | React 18, Vite, React Router, Axios, Recharts, plain CSS |
+| Backend | Node.js, Express 4 |
 | Database | PostgreSQL |
 | Authentication | JWT and bcrypt, with roles |
 | File upload | Multer |
-| Reading reports | pdf-parse for typed PDFs, tesseract.js for photos, optional AI model |
-| Evaluation | Python scripts |
-| Hosting plan | Vercel, Render, Supabase |
+| Reading reports | pdf-parse for typed PDFs, tesseract.js for photos, an optional AI model |
+| AI service | An OpenAI compatible chat endpoint. A Gemini model is used in testing |
+| Evaluation | A Node.js script and a Python scoring script |
+| Hosting plan | Supabase for the database, Render for the API, Vercel for the website |
 
 ## Repository structure
 
 ```
 Health-Assistant/
   client/        React web application
-  server/        Express API, database files, rule engine, helper scripts
-  evaluation/    Scoring scripts for the answer sheet
+  server/        Express API, database scripts, rule engine
+  evaluation/    Scoring script for the answer sheet
 ```
+
+Inside server: `database` holds the SQL files, and `src` holds config, controllers, data, middleware, models, prompts, routes, scripts and services.
 
 ## Run locally
 
 Requirements: Node.js and PostgreSQL.
 
-1. Create a PostgreSQL database named health_assistant
-2. Copy server/.env.example to server/.env and fill in the values
-3. Copy client/.env.example to client/.env
-4. Create the tables
+1. Create a PostgreSQL database named health_assistant.
+2. Copy server/.env.example to server/.env and fill in the values described below.
+3. Copy client/.env.example to client/.env.
+4. Install the packages and create the tables.
 
 ```
 cd server
@@ -115,13 +123,13 @@ npm install
 node src/scripts/runSql.js database/schema.sql database/telemedicine.sql database/report_files.sql
 ```
 
-5. Start the server
+5. Start the API.
 
 ```
 npm run dev
 ```
 
-6. Start the client in a second terminal
+6. Start the website in a second terminal.
 
 ```
 cd client
@@ -129,66 +137,125 @@ npm install
 npm run dev
 ```
 
-7. Open http://localhost:5173
+7. Open http://localhost:5173. The API runs on port 5000.
+
+The SQL files use IF NOT EXISTS, so the script can be run again without harm. It prints the table names when it finishes. Nine tables are expected.
+
+### Server environment variables
+
+| Variable | Purpose |
+|---|---|
+| PORT | Port of the API. The default is 5000 |
+| NODE_ENV | development or production |
+| DATABASE_URL | Connection string of the PostgreSQL database |
+| DATABASE_SSL | true for a hosted database such as Supabase, false for a local one |
+| DB_POOL_MAX | Optional. The largest number of database connections. The default is 5 |
+| JWT_SECRET | A random secret of at least 32 characters. The server refuses to start with a shorter one |
+| JWT_EXPIRES_IN | Token lifetime. The default is 7d |
+| CLIENT_URL | Address of the website, without a trailing slash. Required in production |
+| MAX_FILE_SIZE_MB | Largest upload. The value 8 is used |
+| AI_BASE_URL, AI_API_KEY, AI_MODEL | Optional AI service. If any is empty, AI is switched off and the text parser still works |
+
+A good secret can be made with this command.
+
+```
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+### Client environment variable
+
+| Variable | Purpose |
+|---|---|
+| VITE_API_URL | Address of the API, for example http://localhost:5000/api |
 
 ### Notes
 
-1. The AI reading is optional. If AI_BASE_URL, AI_API_KEY and AI_MODEL are empty, the text parser still works and the AI checkbox on the upload page is disabled.
-2. The first time a photo is read, tesseract.js downloads English language data, so an internet connection is needed once. The file eng.traineddata is created in the server folder and is ignored by git.
-3. To make an account an admin, register it normally and then run this in the server folder
+1. The first time a photo is read, tesseract.js downloads English language data, so an internet connection is needed once. The file eng.traineddata is created in the server folder and is ignored by git.
+2. Environment files such as .env are never committed.
 
-```
-node src/scripts/makeAdmin.js your@email.com
-```
+## Scripts
 
-4. Doctors register on the doctor registration page and stay hidden from patients until an admin verifies them.
+Run these from the server folder.
 
-## Main API routes
+| Command | Purpose |
+|---|---|
+| node src/scripts/runSql.js file.sql ... | Applies SQL files to the database named by DATABASE_URL |
+| node src/scripts/makeAdmin.js email | Gives an existing account the admin role |
+| node src/scripts/runEvaluation.js | Reads the synthetic reports and writes predictions. Add --ai to allow the AI fallback |
+| python ../evaluation/scripts/score.py --split dev | Scores the predictions against the answer sheet |
+
+## API overview
+
+All routes start with /api. A JWT is sent in the Authorization header.
 
 | Group | Routes |
 |---|---|
-| Auth | POST /api/auth/register, POST /api/auth/register-doctor, POST /api/auth/login |
-| Reports | POST /api/reports, GET /api/reports, GET /api/reports/:id, PUT /api/reports/:id/values/:valueId, POST /api/reports/:id/ask, DELETE /api/reports/:id |
-| Doctors | GET /api/doctors, GET /api/doctors/:id, GET and PUT /api/doctors/me |
-| Admin | GET /api/admin/doctors, PUT /api/admin/doctors/:id/status |
-| Sharing | POST /api/shares, GET /api/shares/report/:reportId, DELETE /api/shares/:id, GET /api/shares/incoming, GET /api/shares/incoming/:reportId |
-| Consultations | GET and POST /api/consultations, GET /api/consultations/:id, POST /api/consultations/:id/messages, PUT /api/consultations/:id/close |
+| Health | GET /health |
+| Auth | POST /auth/register, POST /auth/register-doctor, POST /auth/login, GET /auth/me |
+| Profiles | GET, POST /profiles and PUT, DELETE /profiles/:id |
+| Reports | POST, GET /reports, GET, DELETE /reports/:id, GET /reports/:id/file, PUT /reports/:id/values/:valueId, POST /reports/:id/ask |
+| Trends | GET /trends, GET /trends/:testKey |
+| Doctors | GET /doctors, GET /doctors/:id, GET and PUT /doctors/me |
+| Admin | GET /admin/doctors, PUT /admin/doctors/:id/status |
+| Sharing | POST /shares, GET /shares/report/:reportId, DELETE /shares/:id, GET /shares/incoming, GET /shares/incoming/:reportId, GET /shares/incoming/:reportId/file |
+| Consultations | GET, POST /consultations, GET /consultations/:id, POST /consultations/:id/messages, PUT /consultations/:id/close |
 
-Profiles and trends have their own routes under /api/profiles and /api/trends.
+Error codes: 400 invalid input, 401 not logged in, 403 role not allowed, 404 not found or not yours, 409 conflict, 413 file too large, 422 report could not be read, 429 too many requests.
+
+## Security and privacy
+
+1. Passwords are stored only as bcrypt hashes. Tokens are signed and expire. The role is read from the database on every request.
+2. Rate limits apply to all routes, with stricter limits on registration, login, upload and follow up questions.
+3. Uploads accept only PDF, JPG and PNG, within a size limit, with random file names and a check of the first bytes of the file.
+4. Every query filters by the owner. A resource that belongs to someone else returns 404. Doctor routes and patient routes accept different roles.
+5. The original report file is stored in the database. In the application it can be opened only by its owner and by a doctor with an active share, and it is deleted together with the report. The file is not encrypted separately, so anyone with access to the database could read it.
+6. Before text goes to the AI service, lines that look like personal details are dropped. These are lines with labels such as name, age, sex, phone, address or email, lines with an email address or a mobile number, and lines with a long ID number. This filter is not perfect. A name on a line without a label can still be sent, so the AI option is off by default and the user chooses it on every upload.
+7. Logs never contain report content. Secrets live only in environment files.
+
+This repository contains no real patient data. Development uses synthetic reports and test accounts. The answer sheet and the synthetic reports are kept outside version control.
+
+## How the AI is used
+
+1. **Reading values.** The text parser runs first. The AI is called only if the user allows it, the AI settings exist, and the parser found fewer than three values. Every value from the AI is checked against the report text. A number or a test name that is not in the text is dropped, and weak values are marked for the user to verify.
+2. **Follow up questions.** A patient can ask a short question about a report. The AI sees only the test names, values, ranges and flags. A question with diagnosis or medicine words never reaches the AI. An answer that contains such words, or a number that is not in the report, is replaced by a fixed refusal. The server adds the urgency message, never the AI.
+3. **What the AI never does.** It never decides high, low or normal, never decides what is urgent, never writes the explanations, and never writes the doctor notice.
+
+### Evaluation
+
+On a pilot set of two synthetic reports with 16 values, reading with the parser alone gave 62.5 percent value accuracy (10 of 16). The parser plus the AI gave 100 percent (16 of 16). The parser read none of the six values of the report with an unusual layout, including a critical platelet count, and the AI fallback recovered all of them. The set is small and both reports were used while the system was built, so these numbers show that the approach works and not how well it performs in general. A larger answer sheet and a locked test split are still to be made.
+
+## Installable app
+
+The website has a manifest, icons and a simple service worker. It keeps the app shell and the static files, so the app opens without a connection and shows an offline notice. It never keeps API responses, so reports and results always need a connection. Fonts and icons that come from other websites are not kept. The service worker is not registered on the development port 5173. To try it, run npm run build and npm run preview in the client folder.
+
+## Deployment
+
+| Part | Platform | Status |
+|---|---|---|
+| Database | Supabase PostgreSQL | Created, with all nine tables |
+| API | Render | In progress |
+| Website | Vercel | In progress |
+| Live website | Not available yet | |
+
+Notes for deployment:
+
+1. Render cannot connect over IPv6, and the direct Supabase connection is IPv6 only on the free plan. Use the Supabase session pooler connection string as DATABASE_URL.
+2. Set DATABASE_SSL=true and NODE_ENV=production, and set CLIENT_URL to the website address without a trailing slash.
+3. Set VITE_API_URL on Vercel to the address of the Render API followed by /api.
+4. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
 
 ## Known limitations
 
-1. Scanned PDFs are not read. The user is asked to upload a clear photo as JPG or PNG instead.
-2. OCR reads English only. Blurry, tilted or dark photos can be misread, so values from weak photos are marked for the user to verify.
-3. The original file of a report is stored in the database. It is private to the owner and to doctors with an active share, and it is deleted with the report. Files in the database use space, so the size of a free database plan matters.
-4. The BMDC number is checked by an admin by hand. A number typed by a doctor is not proof of registration, so an admin must compare it with the official BMDC list.
-5. The consultation chat refreshes every 8 seconds, which costs data on very slow networks.
-6. Message sending has only the general API rate limit. A stricter limit is planned.
-7. Bangla explanations still need review by a person, and the safety test set has not been reviewed by a clinician yet.
-8. Doctors write free text, so nothing in code can fully stop a doctor from naming a medicine. The chat page shows a warning instead.
-9. Follow up answers are filtered by word lists and number checks. The filters are best effort and were tested on a small set of questions, so a doctor should review them before real use.
-
-## Data and privacy
-
-This repository contains no real patient data. Development uses clearly labeled synthetic reports and test accounts. Real data will be collected in a later phase, with consent, privacy and security safeguards in place. Secrets are stored only in .env files, which are never committed. Doctors can read only the reports that a patient has shared with them, and sharing ends the moment the patient stops it.
-## Documentation
-
-| Item | Location |
-|---|---|
-| Proposal and SRS | documentation/ |
-| System design document (PDF) | documentation/CSE4104-7B-T06_SystemDesign.pdf |
-| ER diagram (PDF) | documentation/CSE4104-7B-T06_ERDiagram.pdf |
-| Activity diagrams (PDF) | documentation/CSE4104-7B-T06_ActivityDiagram.pdf |
-| Exported diagram images | diagrams/ |
-
-## Folder names
-
-The course suggests the folders frontend, backend and database. This project uses the following names for the same parts.
-
-| Suggested name | Folder in this repository |
-|---|---|
-| frontend | client |
-| backend | server |
-| database | server/database |
-| documentation | documentation |
-| diagrams | diagrams |
+1. Scanned PDFs are not read. The user is asked to upload a clear photo as JPG or PNG.
+2. OCR reads English only. A blurry, tilted or dark photo can be misread, so values from weak photos are marked for the user to verify.
+3. The AI reads English reports only. Reports printed in Bangla are not supported.
+4. The privacy filter before the AI is a best effort filter, as described above.
+5. The filters for follow up answers are word lists and a number check. They were tested by the team on a small set of questions, so a doctor should review them before real use.
+6. Doctors write free text, so nothing in code can fully stop a doctor from naming a medicine. The chat page shows a warning instead.
+7. The BMDC number is checked by an admin by hand. A number typed by a doctor is not proof of registration.
+8. The original files are stored in the database without separate encryption.
+9. Reading aloud needs a voice for the language on the device. Bangla voices are often missing on computers.
+10. The consultation chat refreshes every 8 seconds, which costs data on very slow networks. The main script file of the website is large, about 784 kilobytes before compression.
+11. Rate limit counters are kept in the memory of the server, so they restart with the server and are not shared between several instances. There is no server side logout, so a token stays valid until it expires.
+12. There are no automated tests yet. Testing uses scripts and a manual checklist.
+13. Bangla explanations still need review by a person, and the safety checks have not been reviewed by a clinician.
