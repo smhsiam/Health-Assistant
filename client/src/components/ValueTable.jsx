@@ -139,7 +139,10 @@ function ValueTable({ values, editable = false, onSave }) {
               {item.slipHint && (
                 <small className="verify-note">
                   <i className="fa-solid fa-circle-question"></i>
-                  {t('slipNote').replace('{n}', item.slipHint.candidate)}
+                  {t(item.isCritical ? 'slipNoteUrgent' : 'slipNote').replace(
+                    '{n}',
+                    item.slipHint.candidate
+                  )}
                 </small>
               )}
               {item.isCorrected && (
