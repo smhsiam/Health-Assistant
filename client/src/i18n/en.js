@@ -9,6 +9,7 @@ const en = {
   name: 'Full name',
   dashboard: 'Dashboard',
   upload: 'Upload report',
+  slipNote: 'This value is far from the usual range. A decimal point may be missing, and the report may say {n}. Please check the original report.',
   ofNotice: 'You are offline. The app opens, but your reports and results need an internet connection.',
   lsListen: 'Listen to the explanations',
   lsStop: 'Stop listening',

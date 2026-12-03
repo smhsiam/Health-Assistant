@@ -136,6 +136,12 @@ function ValueTable({ values, editable = false, onSave }) {
                   {t('verifyNote')}
                 </small>
               )}
+              {item.slipHint && (
+                <small className="verify-note">
+                  <i className="fa-solid fa-circle-question"></i>
+                  {t('slipNote').replace('{n}', item.slipHint.candidate)}
+                </small>
+              )}
               {item.isCorrected && (
                 <small className="corrected-note">
                   <i className="fa-solid fa-pen"></i>

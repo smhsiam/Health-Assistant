@@ -9,11 +9,26 @@ const reportModel = require('../models/reportModel');
 const valueModel = require('../models/valueModel');
 const profileModel = require('../models/profileModel');
 const fileModel = require('../models/fileModel');
+const { checkDecimalSlip } = require('../services/plausibilityService');
 
 const LOW_OCR_CONFIDENCE = 70;
 
 const toNumber = (input) =>
   input === null || input === undefined ? null : Number(input);
+
+const slipFor = (row) => {
+  if (row.is_corrected) {
+    return null;
+  }
+
+  const result = checkDecimalSlip({
+    value: toNumber(row.value),
+    refLow: toNumber(row.ref_low),
+    refHigh: toNumber(row.ref_high),
+  });
+
+  return result.suspect ? { candidate: result.candidate } : null;
+};
 
 const formatValue = (row) => ({
   id: row.id,
@@ -28,6 +43,7 @@ const formatValue = (row) => ({
   needsReview: row.needs_review,
   isCorrected: row.is_corrected,
   explanation: explainValue(row),
+  slipHint: slipFor(row),
 });
 
 const formatReport = (row) => ({
@@ -209,7 +225,14 @@ const createReport = async (req, res, next) => {
         flag: result.flag,
         isCritical: critical.isCritical,
         confidence: item.confidence,
-        needsReview: result.flag === 'unknown' || item.verify,
+        needsReview:
+          result.flag === 'unknown' ||
+          item.verify ||
+          checkDecimalSlip({
+            value: item.value,
+            refLow: result.refLow,
+            refHigh: result.refHigh,
+          }).suspect,
       };
     });
 
