@@ -607,7 +607,7 @@ const en = {
   dlLoadFailed: 'The entries could not be loaded',
   dlNoFlags: 'Normal ranges are shown only for profiles that have a birth year and are 18 or older. Your values are still saved.',
   dlRangeNote: 'These ranges are general values for adults. Your doctor may set different targets for you.',
-
+  dlUrgent: 'Urgent',
 };
 
 export default en;
