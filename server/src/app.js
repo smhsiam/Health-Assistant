@@ -8,7 +8,7 @@ const shareRoutes = require('./routes/shareRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const reportRoutes = require('./routes/reportRoutes');
-const trendRoutes = require('./routes/trendRoutes');
+const dailyLogRoutes = require('./routes/dailyLogRoutes');
 const { isEnabled } = require('./services/aiClient');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
@@ -34,7 +34,7 @@ app.use('/api/shares', shareRoutes);
 app.use('/api/consultations', consultationRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/reports', reportRoutes);
-app.use('/api/trends', trendRoutes);
+app.use('/api/daily-logs', dailyLogRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

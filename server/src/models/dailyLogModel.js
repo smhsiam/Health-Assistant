@@ -1,9 +1,9 @@
 const { pool } = require('../config/db');
 
 const columns =
-  'id, profile_id, log_date, systolic, diastolic, pulse, sugar, sugar_context, weight_kg, temperature_c, note, created_at';
+  "id, profile_id, to_char(log_date, 'YYYY-MM-DD') AS log_date, systolic, diastolic, pulse, sugar, sugar_context, weight_kg, temperature_c, note, created_at";
 
-const create = async ({
+  const create = async ({
   userId,
   profileId,
   logDate,
