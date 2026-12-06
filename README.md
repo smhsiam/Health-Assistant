@@ -43,6 +43,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Rule engine for normal, high and low flags | Done |
 | Urgent value check and urgency banner | Done |
 | Verify marks for uncertain values, and user correction of values | Done |
+| Decimal point check. A value far above its reference range is compared with the same value divided by 10 or 100, and a note shows the possible original value for the user to verify. An urgent value gets a stronger note | Done |
 | Bangla and English explanations from fixed text, and a doctor notice on every result | Done |
 | Original file stored privately and shown beside the values | Done |
 | History, trend charts with plain language change notes, and a one page clinician summary | Done |
@@ -104,6 +105,8 @@ Health-Assistant/
   client/        React web application
   server/        Express API, database scripts, rule engine
   evaluation/    Scoring script for the answer sheet
+  postman/       Postman collection of the API and the script that makes it
+
 ```
 
 Inside server: `database` holds the SQL files, and `src` holds config, controllers, data, middleware, models, prompts, routes, scripts and services.
@@ -259,3 +262,4 @@ Notes for deployment:
 11. Rate limit counters are kept in the memory of the server, so they restart with the server and are not shared between several instances. There is no server side logout, so a token stays valid until it expires.
 12. There are no automated tests yet. Testing uses scripts and a manual checklist.
 13. Bangla explanations still need review by a person, and the safety checks have not been reviewed by a clinician.
+14. The decimal point check only looks for values far above the reference range. It cannot find a value that lost a digit and became smaller, and a value that is truly very high can be marked by mistake. The note is only a hint, so the user must compare it with the original report. The check never changes a flag, and an urgent value stays urgent.
