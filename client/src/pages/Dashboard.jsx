@@ -24,6 +24,7 @@ const quick = [
   { to: '/upload', icon: 'fa-file-arrow-up', label: 'startUpload', main: true },
   { to: '/history', icon: 'fa-clock-rotate-left', label: 'history' },
   { to: '/trends', icon: 'fa-chart-line', label: 'trends' },
+  { to: '/daily-log', icon: 'fa-notes-medical', label: 'dlNav' },
   { to: '/doctors', icon: 'fa-user-doctor', label: 'tmNavDoctors' },
   { to: '/consultations', icon: 'fa-comments', label: 'tcNavConsult' },
   { to: '/profiles', icon: 'fa-users', label: 'profilesTitle' },

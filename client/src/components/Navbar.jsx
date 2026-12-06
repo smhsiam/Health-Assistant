@@ -10,6 +10,7 @@ const patientLinks = [
   { to: '/upload', label: 'upload' },
   { to: '/history', label: 'history' },
   { to: '/trends', label: 'trends' },
+  { to: '/daily-log', label: 'dlNav' },
   { to: '/doctors', label: 'tmNavDoctors' },
   { to: '/consultations', label: 'tcNavConsult' },
 ];
@@ -22,6 +23,7 @@ const adminLinks = [
   { to: '/upload', label: 'upload' },
   { to: '/history', label: 'history' },
   { to: '/trends', label: 'trends' },
+  { to: '/daily-log', label: 'dlNav' },
 ];
 
 const doctorLinks = [

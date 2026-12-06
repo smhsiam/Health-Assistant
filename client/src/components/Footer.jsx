@@ -23,6 +23,7 @@ const careLinks = [
   { to: '/upload', label: 'upload', roles: ['guest', 'patient', 'admin'] },
   { to: '/history', label: 'history', roles: ['guest', 'patient', 'admin'] },
   { to: '/trends', label: 'trends', roles: ['guest', 'patient', 'admin'] },
+  { to: '/daily-log', label: 'dlNav', roles: ['patient', 'admin'] },
   { to: '/profiles', label: 'profilesTitle', roles: ['patient', 'admin'] },
   { to: '/doctor/shared', label: 'tsNavShared', roles: ['doctor'] },
   { to: '/doctor/profile', label: 'tmNavMyProfile', roles: ['doctor'] },

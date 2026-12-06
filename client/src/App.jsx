@@ -11,6 +11,7 @@ import ReportDetail from './pages/ReportDetail';
 import Summary from './pages/Summary';
 import History from './pages/History';
 import Trends from './pages/Trends';
+import DailyLog from './pages/DailyLog';
 import Profiles from './pages/Profiles';
 import Doctors from './pages/Doctors';
 import DoctorProfile from './pages/DoctorProfile';
@@ -102,6 +103,14 @@ function App() {
             element={
               <ProtectedRoute roles={patientRoles}>
                 <Trends />
+              </ProtectedRoute>
+            }
+          />
+                    <Route
+            path="/daily-log"
+            element={
+              <ProtectedRoute roles={patientRoles}>
+                <DailyLog />
               </ProtectedRoute>
             }
           />
