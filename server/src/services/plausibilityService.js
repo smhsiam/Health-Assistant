@@ -25,19 +25,16 @@ const checkDecimalSlip = ({ value, refLow, refHigh }) => {
     return none;
   }
 
-  if (low === null && high === null) {
+  if (high === null || high <= 0) {
     return none;
   }
 
-  const farAbove = high !== null && high > 0 && amount > high * FAR;
-  const farBelow = low !== null && low > 0 && amount < low / FAR;
-
-  if (!farAbove && !farBelow) {
+  if (amount <= high * FAR) {
     return none;
   }
 
   for (const factor of FACTORS) {
-    const candidate = farAbove ? amount / factor : amount * factor;
+    const candidate = amount / factor;
 
     if (inside(candidate, low, high)) {
       return { suspect: true, candidate: round(candidate) };

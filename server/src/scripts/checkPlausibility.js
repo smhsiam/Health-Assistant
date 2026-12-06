@@ -29,11 +29,15 @@ const cases = [
     input: { value: 1200, refLow: 70, refHigh: 100 },
     suspect: false,
   },
-  {
-    label: 'platelet 15000, range 150000 to 450000',
+    {
+    label: 'platelet 15000 is low, not a lost decimal',
     input: { value: 15000, refLow: 150000, refHigh: 450000 },
-    suspect: true,
-    candidate: 150000,
+    suspect: false,
+  },
+  {
+    label: 'vitamin D 5, range 30 to 100, severe low is not a lost decimal',
+    input: { value: 5, refLow: 30, refHigh: 100 },
+    suspect: false,
   },
   {
     label: 'one sided range, value 1200, limit 200',
