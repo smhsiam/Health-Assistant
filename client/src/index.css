@@ -4550,3 +4550,49 @@ footer.ft{background:#0F3D47;color:#F4F8FA;margin-top:48px;padding:0}
   font: inherit;
   color: inherit;
 }
+
+@media (max-width: 1399px) {
+  .site-header .navbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+
+  .site-header .nav-actions {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .site-header .nav-links {
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    display: none;
+    margin: 0;
+  }
+
+  .site-header .nav-links.open {
+    display: flex;
+  }
+
+  .site-header .menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1400px) and (max-width: 1599px) {
+  .site-header .navbar-inner {
+    gap: 14px;
+  }
+
+  .site-header .nav-links {
+    gap: 2px;
+  }
+
+  .site-header .nav-links a {
+    padding: 8px 8px;
+    font-size: 0.8125rem;
+  }
+}
