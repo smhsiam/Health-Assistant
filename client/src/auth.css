@@ -1,0 +1,383 @@
+.lamp-page {
+  --lp-accent: #e8b04a;
+  --lp-accent-2: #f6d58e;
+  --lp-ink: #1b1305;
+  --lp-glow: rgba(232, 176, 74, 0.32);
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 460px);
+  align-items: center;
+  gap: 48px;
+  padding: 96px max(24px, 6vw) 48px;
+  background: #07090d;
+  color: #e7ecf0;
+  overflow: hidden;
+}
+
+.lamp-page.tone-teal {
+  --lp-accent: #2dd4c8;
+  --lp-accent-2: #8ff3ea;
+  --lp-ink: #03211f;
+  --lp-glow: rgba(45, 212, 200, 0.32);
+}
+
+.lamp-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 70% at 25% 55%,
+    var(--lp-glow),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.lamp-top {
+  position: absolute;
+  top: 22px;
+  left: max(24px, 6vw);
+  right: max(24px, 6vw);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  z-index: 2;
+}
+
+.lamp-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b98a3;
+  font-size: 0.9rem;
+}
+
+.lamp-back:hover {
+  color: #ffffff;
+}
+
+.lamp-brand {
+  text-align: center;
+}
+
+.lamp-brand-name {
+  font-family: Georgia, 'Noto Sans Bengali', serif;
+  font-size: 1.7rem;
+  color: var(--lp-accent);
+  letter-spacing: 0.02em;
+}
+
+.lamp-tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 0.64rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #6f7c87;
+}
+
+.lamp-tagline::before,
+.lamp-tagline::after {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lamp-top .lang-pill {
+  justify-self: end;
+  color: var(--lp-accent);
+  border-color: var(--lp-accent);
+}
+
+.lamp-top .lang-pill:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.lamp-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.lamp-svg {
+  width: min(420px, 100%);
+  height: auto;
+  overflow: visible;
+}
+
+.lamp-accent-stroke {
+  stroke: var(--lp-accent);
+}
+
+.lamp-accent-fill {
+  fill: var(--lp-accent);
+}
+
+.lamp-stop {
+  stop-color: var(--lp-accent);
+}
+
+.lamp-cord {
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.lamp-cord.pulled {
+  transform: translateY(16px);
+}
+
+.lamp-cord:focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: 4px;
+}
+
+.lamp-hint {
+  margin-top: 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #6f7c87;
+}
+
+.lamp-card {
+  position: relative;
+  z-index: 1;
+  padding: 28px;
+  background: rgba(15, 19, 25, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+}
+
+.lamp-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lp-accent), transparent);
+}
+
+.lamp-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lp-accent);
+}
+
+.lamp-eyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lp-accent);
+  box-shadow: 0 0 10px var(--lp-accent);
+}
+
+.lamp-card h1 {
+  margin: 10px 0 4px;
+  font-family: Georgia, 'Noto Sans Bengali', serif;
+  font-size: 2.3rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f4f7f9;
+}
+
+.lamp-sub {
+  margin: 0 0 18px;
+  color: #8b98a3;
+  font-size: 0.92rem;
+}
+
+.lamp-tabs {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lamp-tabs a {
+  position: relative;
+  padding: 10px 0;
+  color: #8b98a3;
+  font-weight: 600;
+}
+
+.lamp-tabs a:hover {
+  color: #ffffff;
+}
+
+.lamp-tabs a.active {
+  color: #ffffff;
+}
+
+.lamp-tabs a.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--lp-accent);
+}
+
+.lamp-card .form-group {
+  margin-bottom: 14px;
+}
+
+.lamp-card label {
+  color: #e7ecf0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.lamp-card .form-group input {
+  width: 100%;
+  padding: 13px 14px;
+  background: #0b0e12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  color: #e7ecf0;
+  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lamp-card .form-group input::placeholder {
+  color: #566370;
+}
+
+.lamp-card .form-group input:focus {
+  outline: none;
+  border-color: var(--lp-accent);
+  box-shadow: 0 0 0 3px var(--lp-glow);
+}
+
+.lamp-card .form-group input.input-error {
+  border-color: #ff6b6b;
+}
+
+.lamp-card .field-error {
+  color: #ff8a8a;
+  font-size: 0.78rem;
+}
+
+.lamp-card .hint {
+  color: #6f7c87;
+  font-size: 0.78rem;
+}
+
+.lamp-card .error-banner {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: rgba(255, 90, 90, 0.1);
+  border: 1px solid rgba(255, 90, 90, 0.35);
+  border-radius: 10px;
+  color: #ffb4b4;
+}
+
+.lamp-card .eye-btn {
+  color: #8b98a3;
+}
+
+.lamp-card .check {
+  color: #aab6c0;
+  font-size: 0.86rem;
+}
+
+.lamp-card .check input {
+  accent-color: var(--lp-accent);
+}
+
+.lamp-card .btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(180deg, var(--lp-accent-2), var(--lp-accent));
+  border: none;
+  border-radius: 12px;
+  color: var(--lp-ink);
+  font-weight: 800;
+  box-shadow: 0 10px 30px var(--lp-glow);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.lamp-card .btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.lamp-card .btn-primary:disabled {
+  opacity: 0.6;
+}
+
+.lamp-card .auth-switch {
+  margin-top: 16px;
+  color: #8b98a3;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.lamp-card .auth-switch a {
+  color: var(--lp-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .lamp-page {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 24px;
+    padding-top: 100px;
+  }
+
+  .lamp-stage {
+    order: -1;
+  }
+
+  .lamp-svg {
+    width: 240px;
+  }
+
+  .lamp-card {
+    width: 100%;
+    max-width: 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lamp-stage {
+    display: none;
+  }
+
+  .lamp-card {
+    padding: 22px 18px;
+  }
+
+  .lamp-card h1 {
+    font-size: 2rem;
+  }
+
+  .lamp-tagline {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-cord,
+  .lamp-card .btn-primary {
+    transition: none;
+  }
+}
