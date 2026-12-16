@@ -608,6 +608,10 @@ const en = {
   dlNoFlags: 'Normal ranges are shown only for profiles that have a birth year and are 18 or older. Your values are still saved.',
   dlRangeNote: 'These ranges are general values for adults. Your doctor may set different targets for you.',
   dlUrgent: 'Urgent',
+  lpEyebrow: 'Your space',
+  lpTagline: 'Lab reports in plain language',
+  lpHint: 'Pull the cord',
+  lpCord: 'Change the light colour',
 };
 
 export default en;
