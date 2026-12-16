@@ -381,3 +381,42 @@
     transition: none;
   }
 }
+
+.lamp-card .rs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.lamp-card .rs-opt {
+  background: #0b0e12;
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  color: #e7ecf0;
+}
+
+.lamp-card .rs-opt i {
+  color: #aab6c0;
+}
+
+.lamp-card .rs-opt small {
+  color: #8b98a3;
+}
+
+.lamp-card .rs-opt:hover {
+  border-color: var(--lp-accent);
+}
+
+.lamp-card .rs-opt.on {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--lp-accent);
+  color: #ffffff;
+}
+
+.lamp-card .rs-opt.on i {
+  color: var(--lp-accent);
+}
+
+.lamp-card .rs-opt.on small {
+  color: #aab6c0;
+}
