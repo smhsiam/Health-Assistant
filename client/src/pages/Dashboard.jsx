@@ -33,6 +33,22 @@ const quick = [
 const dateText = (item) =>
   item.reportDate || new Date(item.createdAt).toLocaleDateString('en-GB');
 
+const bpFlag = (flags) => {
+  if (!flags || !flags.systolic) {
+    return null;
+  }
+
+  if (flags.systolic === 'high' || flags.diastolic === 'high') {
+    return 'high';
+  }
+
+  if (flags.systolic === 'low' || flags.diastolic === 'low') {
+    return 'low';
+  }
+
+  return 'normal';
+};
+
 function Dashboard() {
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -44,6 +60,9 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [daily, setDaily] = useState(null);
+  const [dailyFlagsOn, setDailyFlagsOn] = useState(true);
+  const [dailyState, setDailyState] = useState('idle');
 
   useEffect(() => {
     api
@@ -107,6 +126,35 @@ function Dashboard() {
     };
   }, [profileId, attempt]);
 
+  useEffect(() => {
+    if (!profileId) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    setDailyState('loading');
+
+    api
+      .get('/daily-logs', { params: { profileId, limit: 1 } })
+      .then((response) => {
+        if (!cancelled) {
+          setDaily(response.data.logs[0] || null);
+          setDailyFlagsOn(response.data.flagsAvailable);
+          setDailyState('ok');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setDailyState('error');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [profileId, attempt]);
+
   const values = latest ? latest.values : [];
   const attention = values
     .filter((item) => item.flag === 'high' || item.flag === 'low')
@@ -114,6 +162,42 @@ function Dashboard() {
   const toVerify = values.filter((item) => item.needsReview).length;
   const urgentReports = reports.filter((item) => item.hasCritical).length;
   const firstName = user && user.name ? user.name.split(' ')[0] : '';
+
+  const dailyRows = daily
+    ? [
+        {
+          key: 'bp',
+          label: 'dlBp',
+          value:
+            daily.systolic === null ? null : `${daily.systolic}/${daily.diastolic}`,
+          flag: bpFlag(daily.flags),
+        },
+        {
+          key: 'pulse',
+          label: 'dlPulse',
+          value: daily.pulse,
+          flag: daily.flags && daily.flags.pulse,
+        },
+        {
+          key: 'sugar',
+          label: 'dlSugar',
+          value: daily.sugar === null ? null : `${daily.sugar} mmol/L`,
+          flag: daily.flags && daily.flags.sugar,
+        },
+        {
+          key: 'weight',
+          label: 'dlWeight',
+          value: daily.weightKg === null ? null : `${daily.weightKg} kg`,
+          flag: null,
+        },
+        {
+          key: 'temp',
+          label: 'dlTemp',
+          value: daily.temperatureC === null ? null : `${daily.temperatureC} °C`,
+          flag: daily.flags && daily.flags.temperature,
+        },
+      ].filter((row) => row.value !== null && row.value !== undefined)
+    : [];
 
   if (loading) {
     return (
@@ -286,6 +370,69 @@ function Dashboard() {
             </div>
           </div>
         </>
+      )}
+
+      {dailyState !== 'idle' && (
+        <div className="dbd-card">
+          <div className="dbd-card-head">
+            <h3>{t('ddTitle')}</h3>
+            <Link to="/daily-log" className="dbd-link">
+              {t('ddOpen')}
+            </Link>
+          </div>
+
+          {dailyState === 'loading' && (
+            <div className="skeleton skeleton-block"></div>
+          )}
+
+          {dailyState === 'error' && <p className="hint">{t('ddFailed')}</p>}
+
+          {dailyState === 'ok' && !daily && (
+            <>
+              <p className="hint">{t('ddNone')}</p>
+              <p className="dbd-note">{t('ddNoneText')}</p>
+              <div className="result-actions">
+                <Link to="/daily-log" className="btn-primary">
+                  <i className="fa-solid fa-notes-medical"></i>
+                  {t('ddAdd')}
+                </Link>
+              </div>
+            </>
+          )}
+
+          {dailyState === 'ok' && daily && (
+            <>
+              {daily.urgencyMessage && (
+                <UrgencyBanner message={daily.urgencyMessage} />
+              )}
+
+              <div className="dbd-meta">
+                {t('dlDate')}: {daily.logDate}
+              </div>
+
+              <div className="dbd-list">
+                {dailyRows.map((row) => (
+                  <div className="dbd-row" key={row.key}>
+                    <div>
+                      <div className="dbd-name">{t(row.label)}</div>
+                      <div className="dbd-meta">{row.value}</div>
+                    </div>
+                    {dailyFlagsOn && row.flag && (
+                      <div className="dbd-val">
+                        <span className={`badge badge-${row.flag}`}>
+                          <i className={`fa-solid ${flagIcons[row.flag]}`}></i>
+                          {t(flagKeys[row.flag])}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {!dailyFlagsOn && <p className="dbd-note">{t('dlNoFlags')}</p>}
+            </>
+          )}
+        </div>
       )}
 
       <h3 className="dbd-note">{t('dbQuickTitle')}</h3>

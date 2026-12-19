@@ -612,6 +612,12 @@ const en = {
   lpTagline: 'Lab reports in plain language',
   lpHint: 'Pull the cord',
   lpCord: 'Change the light colour',
+  ddTitle: 'Latest daily measurement',
+  ddOpen: 'Open daily log',
+  ddNone: 'No daily entries yet',
+  ddNoneText: 'Add your first measurement and you will see it here.',
+  ddAdd: 'Add a measurement',
+  ddFailed: 'The daily log could not be loaded',
 };
 
 export default en;
