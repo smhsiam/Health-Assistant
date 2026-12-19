@@ -9,12 +9,6 @@ const specialties = [
   { key: 'fxSpec4', query: 'Nephro' },
   { key: 'fxSpec5', query: 'Gastro' },
   { key: 'fxSpec6', query: 'Hemato' },
-  { key: 'fxSpec7', query: 'Pediatric' },
-  { key: 'fxSpec8', query: 'Gyn' },
-  { key: 'fxSpec9', query: 'Neuro' },
-  { key: 'fxSpec10', query: 'Pulmo' },
-  { key: 'fxSpec11', query: 'Dermato' },
-  { key: 'fxSpec12', query: 'Ortho' },
 ];
 
 const careLinks = [

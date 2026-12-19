@@ -4608,3 +4608,7 @@ h3.dbd-note {
 .dbd-quick {
   margin-bottom: 24px;
 }
+
+.dbd-card .result-actions {
+  margin-top: 14px;
+}
