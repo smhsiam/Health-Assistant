@@ -50,7 +50,7 @@ const bpFlag = (flags) => {
 };
 
 function Dashboard() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user } = useAuth();
 
   const [profiles, setProfiles] = useState([]);
@@ -354,8 +354,15 @@ function Dashboard() {
                         {dateText(item)}
                       </Link>
                       <div className="dbd-meta">
-                        {item.valueCount} {t('tsValuesCount')},{' '}
-                        {item.abnormalCount} {t('tsAbnormalCount')}
+                                                {item.valueCount}{' '}
+                        {lang === 'en' && Number(item.valueCount) === 1
+                          ? t('ddValueOne')
+                          : t('tsValuesCount')}
+                        ,{' '}
+                        {item.abnormalCount}{' '}
+                        {lang === 'en' && Number(item.abnormalCount) === 1
+                          ? t('ddNeedsOne')
+                          : t('tsAbnormalCount')}
                       </div>
                     </div>
                     {item.hasCritical && (

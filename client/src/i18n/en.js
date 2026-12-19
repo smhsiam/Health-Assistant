@@ -618,6 +618,8 @@ const en = {
   ddNoneText: 'Add your first measurement and you will see it here.',
   ddAdd: 'Add a measurement',
   ddFailed: 'The daily log could not be loaded',
+  ddValueOne: 'value',
+  ddNeedsOne: 'needs attention',
 };
 
 export default en;
