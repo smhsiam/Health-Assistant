@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -30,6 +31,24 @@ const authPaths = ['/login', '/register', '/register-doctor'];
 const patientRoles = ['patient', 'admin'];
 const allRoles = ['patient', 'admin', 'doctor'];
 
+const titleKeys = [
+  ['/register-doctor', 'register'],
+  ['/register', 'register'],
+  ['/login', 'login'],
+  ['/dashboard', 'dbNav'],
+  ['/upload', 'upload'],
+  ['/reports', 'history'],
+  ['/history', 'history'],
+  ['/trends', 'trends'],
+  ['/daily-log', 'dlNav'],
+  ['/profiles', 'profilesTitle'],
+  ['/doctors', 'tmNavDoctors'],
+  ['/doctor/shared', 'tsNavShared'],
+  ['/doctor/profile', 'tmNavMyProfile'],
+  ['/consultations', 'tcNavConsult'],
+  ['/admin/doctors', 'tmNavVerify'],
+];
+
 function ComingSoon({ title }) {
   const { t } = useLanguage();
 
@@ -46,7 +65,19 @@ function ComingSoon({ title }) {
 
 function App() {
   const location = useLocation();
+  const { t, lang } = useLanguage();
   const hideLayout = authPaths.includes(location.pathname);
+
+  useEffect(() => {
+    const path = location.pathname;
+    const match = titleKeys.find(
+      ([prefix]) => path === prefix || path.startsWith(`${prefix}/`)
+    );
+
+    document.title = match
+      ? `${t(match[1])} | ${t('appName')}`
+      : t('appName');
+  }, [location.pathname, lang]);
 
   return (
     <>
@@ -106,7 +137,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-                    <Route
+          <Route
             path="/daily-log"
             element={
               <ProtectedRoute roles={patientRoles}>
