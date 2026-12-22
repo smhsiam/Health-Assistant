@@ -10,6 +10,7 @@ const groups = [
   'Profiles',
   'Reports',
   'Trends',
+  'Daily log',
   'Doctors',
   'Admin',
   'Report sharing',
@@ -312,6 +313,98 @@ add('Cleanup', 'Delete a report', 'DELETE', 'reports/{{reportId}}', {
   note: 'Deletes the report, its values, its shares and its stored file.',
 });
 
+add('Daily log', 'Add a normal daily entry', 'POST', 'daily-logs', {
+  status: 201,
+  access: 'Patient, admin',
+  note: 'Log in as a patient first. Saves the entry id in the dailyLogId variable. Flags appear only for a profile that has a birth year and is 18 or older.',
+  body: {
+    profileId: '{{profileId}}',
+    systolic: 118,
+    diastolic: 76,
+    pulse: 72,
+    sugar: 5.2,
+    sugarContext: 'fasting',
+    weightKg: 68.5,
+    temperatureC: 36.8,
+    note: 'Postman test, normal values',
+  },
+  save: [
+    "if (data.log) { pm.collectionVariables.set('dailyLogId', data.log.id); }",
+  ],
+  check: [
+    "pm.test('Flags follow the age rule and nothing is urgent', function () {",
+    '  const body = pm.response.json();',
+    '  if (body.flagsAvailable) {',
+    '    pm.expect(body.log.flags.urgent).to.eql(false);',
+    '  } else {',
+    '    pm.expect(body.log.flags).to.eql(null);',
+    '  }',
+    '});',
+  ],
+});
+add('Daily log', 'Add an urgent daily entry', 'POST', 'daily-logs', {
+  status: 201,
+  access: 'Patient, admin',
+  note: 'Saves the entry id in the urgentLogId variable. When flags are available, the urgency message is returned.',
+  body: {
+    profileId: '{{profileId}}',
+    systolic: 185,
+    diastolic: 110,
+    sugar: 2.5,
+    sugarContext: 'random',
+    note: 'Postman test, urgent values',
+  },
+  save: [
+    "if (data.log) { pm.collectionVariables.set('urgentLogId', data.log.id); }",
+  ],
+  check: [
+    "pm.test('Urgent values raise the urgency message when flags are available', function () {",
+    '  const body = pm.response.json();',
+    '  if (body.flagsAvailable) {',
+    '    pm.expect(body.log.flags.urgent).to.eql(true);',
+    "    pm.expect(body.log.urgencyMessage).to.be.an('object');",
+    '  } else {',
+    '    pm.expect(body.log.urgencyMessage).to.eql(null);',
+    '  }',
+    '});',
+  ],
+});
+add('Daily log', 'List daily entries', 'GET', 'daily-logs', {
+  status: 200,
+  access: 'Patient, admin',
+  note: 'Lists the entries of one profile, newest first.',
+  query: [['profileId', '{{profileId}}']],
+  check: [
+    "pm.test('The entries are listed', function () {",
+    "  pm.expect(pm.response.json().logs).to.be.an('array').that.is.not.empty;",
+    '});',
+  ],
+});
+
+add('Negative tests', 'Empty daily entry', 'POST', 'daily-logs', {
+  status: 400,
+  access: 'Patient, admin',
+  note: 'Log in as a patient first. An entry with no measurement is rejected.',
+  body: { profileId: '{{profileId}}' },
+});
+add('Negative tests', 'Daily entry for a profile that is not mine', 'POST', 'daily-logs', {
+  status: 404,
+  access: 'Patient, admin',
+  note: 'Log in as a patient first. A profile of someone else, or one that does not exist, returns 404.',
+  body: { profileId: 999999, pulse: 70 },
+});
+
+add('Cleanup', 'Delete the normal daily entry', 'DELETE', 'daily-logs/{{dailyLogId}}', {
+  status: 200,
+  access: 'Owner',
+  note: 'Deletes the entry saved by the first daily log request.',
+});
+add('Cleanup', 'Delete the urgent daily entry', 'DELETE', 'daily-logs/{{urgentLogId}}', {
+  status: 200,
+  access: 'Owner',
+  note: 'Deletes the entry saved by the second daily log request.',
+});
+
 const buildItem = (def) => {
   const url = {
     raw: `{{baseUrl}}/${def.route}`,
@@ -359,6 +452,10 @@ const buildItem = (def) => {
     def.save.forEach((line) => exec.push(line));
   }
 
+    if (def.check) {
+    def.check.forEach((line) => exec.push(line));
+  }
+
   return {
     name: def.name,
     event: [{ listen: 'test', script: { type: 'text/javascript', exec } }],
@@ -388,6 +485,8 @@ const collection = {
     { key: 'shareId', value: '' },
     { key: 'consultationId', value: '' },
     { key: 'testKey', value: 'hemoglobin' },
+    { key: 'dailyLogId', value: '' },
+    { key: 'urgentLogId', value: '' },
   ],
   item: groups.map((group) => ({
     name: group,

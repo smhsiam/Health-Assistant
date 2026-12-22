@@ -54,6 +54,14 @@
     {
       "key": "testKey",
       "value": "hemoglobin"
+    },
+    {
+      "key": "dailyLogId",
+      "value": ""
+    },
+    {
+      "key": "urgentLogId",
+      "value": ""
     }
   ],
   "item": [
@@ -834,6 +842,159 @@
               ]
             },
             "description": "Access: Patient, admin. Set the testKey variable to a test of your reports. Returns 404 if the test is not found. Expected status: 200."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Daily log",
+      "item": [
+        {
+          "name": "Add a normal daily entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.log) { pm.collectionVariables.set('dailyLogId', data.log.id); }",
+                  "pm.test('Flags follow the age rule and nothing is urgent', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.flagsAvailable) {",
+                  "    pm.expect(body.log.flags.urgent).to.eql(false);",
+                  "  } else {",
+                  "    pm.expect(body.log.flags).to.eql(null);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs"
+              ]
+            },
+            "description": "Access: Patient, admin. Log in as a patient first. Saves the entry id in the dailyLogId variable. Flags appear only for a profile that has a birth year and is 18 or older. Expected status: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"systolic\": 118,\n  \"diastolic\": 76,\n  \"pulse\": 72,\n  \"sugar\": 5.2,\n  \"sugarContext\": \"fasting\",\n  \"weightKg\": 68.5,\n  \"temperatureC\": 36.8,\n  \"note\": \"Postman test, normal values\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add an urgent daily entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "if (data.log) { pm.collectionVariables.set('urgentLogId', data.log.id); }",
+                  "pm.test('Urgent values raise the urgency message when flags are available', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.flagsAvailable) {",
+                  "    pm.expect(body.log.flags.urgent).to.eql(true);",
+                  "    pm.expect(body.log.urgencyMessage).to.be.an('object');",
+                  "  } else {",
+                  "    pm.expect(body.log.urgencyMessage).to.eql(null);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs"
+              ]
+            },
+            "description": "Access: Patient, admin. Saves the entry id in the urgentLogId variable. When flags are available, the urgency message is returned. Expected status: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"systolic\": 185,\n  \"diastolic\": 110,\n  \"sugar\": 2.5,\n  \"sugarContext\": \"random\",\n  \"note\": \"Postman test, urgent values\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List daily entries",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('The entries are listed', function () {",
+                  "  pm.expect(pm.response.json().logs).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs?profileId={{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs"
+              ],
+              "query": [
+                {
+                  "key": "profileId",
+                  "value": "{{profileId}}"
+                }
+              ]
+            },
+            "description": "Access: Patient, admin. Lists the entries of one profile, newest first. Expected status: 200."
           }
         }
       ]
@@ -1674,6 +1835,94 @@
             },
             "description": "Access: Patient, admin. Log in as a patient first. An invalid id returns 404. Expected status: 404."
           }
+        },
+        {
+          "name": "Empty daily entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs"
+              ]
+            },
+            "description": "Access: Patient, admin. Log in as a patient first. An entry with no measurement is rejected. Expected status: 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Daily entry for a profile that is not mine",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs"
+              ]
+            },
+            "description": "Access: Patient, admin. Log in as a patient first. A profile of someone else, or one that does not exist, returns 404. Expected status: 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": 999999,\n  \"pulse\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -1740,6 +1989,68 @@
               ]
             },
             "description": "Access: Owner. Deletes the report, its values, its shares and its stored file. Expected status: 200."
+          }
+        },
+        {
+          "name": "Delete the normal daily entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs/{{dailyLogId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs",
+                "{{dailyLogId}}"
+              ]
+            },
+            "description": "Access: Owner. Deletes the entry saved by the first daily log request. Expected status: 200."
+          }
+        },
+        {
+          "name": "Delete the urgent daily entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/daily-logs/{{urgentLogId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "daily-logs",
+                "{{urgentLogId}}"
+              ]
+            },
+            "description": "Access: Owner. Deletes the entry saved by the second daily log request. Expected status: 200."
           }
         }
       ]
