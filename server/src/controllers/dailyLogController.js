@@ -138,17 +138,33 @@ const readLog = (body) => {
   return { data };
 };
 
-const flagsAvailable = (profile) => {
+const flagMode = (profile) => {
   if (!profile.birth_year) {
-    return false;
+    return 'urgent';
   }
 
   const age = new Date().getFullYear() - profile.birth_year;
-  return age >= 18;
+  return age >= 18 ? 'full' : 'none';
 };
 
-const formatLog = (row, showFlags) => {
-  const flags = showFlags ? flagLog(row) : null;
+const emptyFlags = {
+  systolic: null,
+  diastolic: null,
+  pulse: null,
+  sugar: null,
+  temperature: null,
+};
+
+const formatLog = (row, mode) => {
+  let flags = null;
+
+  if (mode === 'full') {
+    flags = flagLog(row);
+  }
+
+  if (mode === 'urgent') {
+    flags = { ...emptyFlags, urgent: flagLog(row).urgent };
+  }
 
   return {
     id: row.id,
@@ -193,11 +209,11 @@ const createLog = async (req, res, next) => {
       ...parsed.data,
     });
 
-    const showFlags = flagsAvailable(profile);
+    const mode = flagMode(profile);
 
     res.status(201).json({
-      flagsAvailable: showFlags,
-      log: formatLog(row, showFlags),
+      flagsAvailable: mode === 'full',
+      log: formatLog(row, mode),
     });
   } catch (error) {
     next(error);
@@ -223,11 +239,11 @@ const listLogs = async (req, res, next) => {
       Number.isInteger(asked) && asked >= 1 && asked <= 200 ? asked : 60;
 
     const rows = await dailyLogModel.listByProfile(req.user.id, profileId, limit);
-    const showFlags = flagsAvailable(profile);
+    const mode = flagMode(profile);
 
     res.json({
-      flagsAvailable: showFlags,
-      logs: rows.map((row) => formatLog(row, showFlags)),
+      flagsAvailable: mode === 'full',
+      logs: rows.map((row) => formatLog(row, mode)),
     });
   } catch (error) {
     next(error);

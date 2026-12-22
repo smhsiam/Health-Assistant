@@ -102,7 +102,7 @@ Flags are worked out by code each time entries are read. They are not stored, so
 
 An urgent value raises the same urgency message as an urgent report value. It tells the user to see a doctor soon and never names a condition.
 
-These ranges are general values for adults, written by the team. They have not been reviewed by a clinician. Flags are shown only for a profile that has a birth year and is 18 years old or more. For other profiles the values are saved and shown without flags.
+These ranges are general values for adults, written by the team. They have not been reviewed by a clinician. Flags of high, low and normal are shown only for a profile that has a birth year and is 18 years old or more. A profile without a birth year gets no flags, but an urgent value still raises the urgency message, because a dangerous value is dangerous at any age. A profile that is under 18 gets neither flags nor urgent messages, because the ranges are for adults. In both cases the values are saved and shown.
 
 Daily log entries belong to the account and are filtered by the owner on every query. They are never sent to the AI service. Deleting a profile or an account deletes its entries.
 
@@ -325,5 +325,5 @@ Notes for deployment:
 12. There are no automated tests yet. Testing uses scripts, the Postman collection and a manual checklist.
 13. Bangla explanations still need review by a person, and the safety checks have not been reviewed by a clinician.
 14. The decimal point check only looks for values far above the reference range. It cannot find a value that lost a digit and became smaller, and a value that is truly very high can be marked by mistake. The note is only a hint, so the user must compare it with the original report. The check never changes a flag, and an urgent value stays urgent.
-15. The ranges of the daily health log are general values for adults and have not been reviewed by a clinician. A doctor may set different targets for a patient. Flags and urgent messages appear only for a profile with a birth year and an age of 18 or more, so a profile without a birth year gets no warning for a dangerous daily value.
+15. The ranges of the daily health log are general values for adults and have not been reviewed by a clinician. A doctor may set different targets for a patient. A profile that is under 18 gets no flags and no urgent messages, so a dangerous daily value of a child is not warned about. A profile without a birth year gets urgent messages only.
 16. Blood sugar in the daily log is entered in mmol/L only. A value from a meter that shows mg/dL must be converted first. Error messages from the server on the daily log form appear in English, even when the interface is in Bangla.

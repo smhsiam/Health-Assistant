@@ -331,16 +331,16 @@ add('Daily log', 'Add a normal daily entry', 'POST', 'daily-logs', {
   save: [
     "if (data.log) { pm.collectionVariables.set('dailyLogId', data.log.id); }",
   ],
+
   check: [
-    "pm.test('Flags follow the age rule and nothing is urgent', function () {",
-    '  const body = pm.response.json();',
-    '  if (body.flagsAvailable) {',
-    '    pm.expect(body.log.flags.urgent).to.eql(false);',
-    '  } else {',
-    '    pm.expect(body.log.flags).to.eql(null);',
+    "pm.test('Nothing is urgent', function () {",
+    '  const flags = pm.response.json().log.flags;',
+    '  if (flags) {',
+    '    pm.expect(flags.urgent).to.eql(false);',
     '  }',
     '});',
   ],
+
 });
 add('Daily log', 'Add an urgent daily entry', 'POST', 'daily-logs', {
   status: 201,
@@ -357,10 +357,11 @@ add('Daily log', 'Add an urgent daily entry', 'POST', 'daily-logs', {
   save: [
     "if (data.log) { pm.collectionVariables.set('urgentLogId', data.log.id); }",
   ],
-  check: [
-    "pm.test('Urgent values raise the urgency message when flags are available', function () {",
+  
+check: [
+    "pm.test('Urgent values raise the urgency message unless the profile is under 18', function () {",
     '  const body = pm.response.json();',
-    '  if (body.flagsAvailable) {',
+    '  if (body.log.flags) {',
     '    pm.expect(body.log.flags.urgent).to.eql(true);',
     "    pm.expect(body.log.urgencyMessage).to.be.an('object');",
     '  } else {',
@@ -368,6 +369,7 @@ add('Daily log', 'Add an urgent daily entry', 'POST', 'daily-logs', {
     '  }',
     '});',
   ],
+
 });
 add('Daily log', 'List daily entries', 'GET', 'daily-logs', {
   status: 200,
@@ -452,7 +454,7 @@ const buildItem = (def) => {
     def.save.forEach((line) => exec.push(line));
   }
 
-    if (def.check) {
+  if (def.check) {
     def.check.forEach((line) => exec.push(line));
   }
 
