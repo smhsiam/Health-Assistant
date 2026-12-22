@@ -1,6 +1,6 @@
 # Health Assistant
 
-An AI medical report explainer for patients in Bangladesh. It reads laboratory reports, marks each value by fixed rules, and explains the result in simple Bangla and English.
+An AI medical report explainer for patients in Bangladesh. It reads laboratory reports, marks each value by fixed rules, and explains the result in simple Bangla and English. It also lets a patient write down daily measurements such as blood pressure and blood sugar.
 
 Course: CSE4104, AI-Based Software Project Development
 Section: 7B
@@ -28,6 +28,7 @@ Health Assistant is a reading aid, not a medical opinion. The system never diagn
 3. Code compares each value with its reference range and marks it normal, high or low. Values in a critical range raise an urgency banner that tells the user to see a doctor soon, without naming a condition.
 4. The result is explained in simple Bangla and English, with a fixed doctor notice.
 5. Reports are saved in a private account, so values can be followed over time and shown to a verified doctor that the patient chooses.
+6. Between reports, the patient can write down daily measurements in a daily health log. Code marks them by fixed rules in the same way.
 
 The rules table covers 18 tests in six categories: blood count, kidney, cholesterol and fats, liver, blood sugar and thyroid. A test outside the table is marked unknown and the user is asked to check it. It is never marked normal.
 
@@ -36,6 +37,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Feature | Status |
 |---|---|
 | Registration and login for patients and doctors, with JWT, bcrypt and role based access | Done |
+| Login and registration pages with a lamp design. A cord on the lamp switches the light between gold and teal | Done |
 | Several health profiles per account, for self and family members | Done |
 | Upload of typed PDF reports and JPG or PNG photos, up to 8 MB | Done |
 | Photo reading with OCR, English only | Done |
@@ -50,20 +52,59 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Delete a report with its values, shares and stored file | Done |
 | Follow up questions about a report, answered by the AI with filters and rate limits | Done |
 | A list of questions to ask the doctor, made from the flagged values | Done |
+| Daily health log. Blood pressure, pulse, blood sugar, weight and temperature, with rule based flags and an urgency message for urgent values | In progress. The table, the API, the page and the Postman tests are built, and testing continues |
+| Dashboard with live counts, the values that need attention, the latest reports and the latest daily measurement | Done |
 | Read the explanations aloud | Done, but it needs a voice for the language on the device. Computers often have no Bangla voice |
 | Camera button on the upload page for phones | Done |
-| Dashboard, landing page and a responsive Bangla and English interface | Done |
+| Landing page and a responsive Bangla and English interface, with a page title for every route | Done |
 | Installable app with a manifest, icons, a service worker and an offline notice | Done, basic |
 | Doctor accounts and profiles, with verification by an admin | Done |
 | Patient controlled report sharing with a stop sharing button | Done |
 | Written consultations between a patient and a verified doctor | Done |
+| Postman collection of the API, with a status test on every request | Done |
 | Evaluation on a hand made answer sheet | In progress |
 | Deployment on Supabase, Render and Vercel | In progress |
 | Compare two reports side by side | Planned |
 | Reports with several pages | Planned |
 | Usage counts for the admin | Planned |
 
-Out of scope: diagnosis, medicine advice, prescriptions, video calls, real payments, appointment booking, and any medicine shop or ambulance service.
+Out of scope: diagnosis, medicine advice, diet plans, prescriptions, video calls, real payments, appointment booking, and any medicine shop or ambulance service.
+
+## Daily health log
+
+A patient can write down measurements for the chosen health profile. The page is /daily-log, and the latest entry also appears on the dashboard.
+
+An entry can hold these values. Every value is optional, but at least one is needed.
+
+1. Blood pressure, as an upper and a lower number. Both are needed together, and the upper number must be larger.
+2. Pulse.
+3. Blood sugar in mmol/L, with the time of the measurement: fasting, after a meal or any time.
+4. Weight in kilograms.
+5. Temperature in degrees Celsius.
+6. A short note of up to 300 characters.
+
+More than one entry per day is allowed, for example a morning and an evening blood pressure. The date cannot be in the future. The website always sends the local date of the user. An API call with no date uses the UTC date of the server.
+
+The server rejects numbers outside these limits: upper pressure 50 to 300, lower pressure 30 to 200, pulse 20 to 250, blood sugar 0.5 to 60, weight 1 to 500 and temperature 30 to 45.
+
+### How the flags work
+
+Flags are worked out by code each time entries are read. They are not stored, so a change in a range applies to old entries too. Weight has no flag, because a weight range needs the height.
+
+| Measurement | Normal range | Urgent when |
+|---|---|---|
+| Upper pressure | 90 to 139 | below 80 or 180 and above |
+| Lower pressure | 60 to 89 | below 50 or 120 and above |
+| Pulse | 60 to 100 | below 40 or 130 and above |
+| Temperature | 36.1 to 37.5 | below 35 or 39.5 and above |
+| Blood sugar, fasting | 3.9 to 6.0 | below 3.0 or 16.7 and above |
+| Blood sugar, after a meal or any time | 3.9 to 7.7 | below 3.0 or 16.7 and above |
+
+An urgent value raises the same urgency message as an urgent report value. It tells the user to see a doctor soon and never names a condition.
+
+These ranges are general values for adults, written by the team. They have not been reviewed by a clinician. Flags are shown only for a profile that has a birth year and is 18 years old or more. For other profiles the values are saved and shown without flags.
+
+Daily log entries belong to the account and are filtered by the owner on every query. They are never sent to the AI service. Deleting a profile or an account deletes its entries.
 
 ## Telemedicine extension
 
@@ -78,7 +119,7 @@ After the SRS was written, a doctor side was added. The SRS lists payments and a
 
 | Role | What the role can do |
 |---|---|
-| Patient | Upload reports, read results, correct values, follow history and trends, ask questions, share reports with verified doctors, start consultations |
+| Patient | Upload reports, read results, correct values, follow history and trends, keep a daily health log, ask questions, share reports with verified doctors, start consultations |
 | Doctor | Edit the own profile, read reports that patients share, write in consultations |
 | Admin | Verify or reject doctors. An admin cannot read other people's consultations |
 
@@ -95,6 +136,7 @@ An account becomes an admin only through a script run on the server. There is no
 | File upload | Multer |
 | Reading reports | pdf-parse for typed PDFs, tesseract.js for photos, an optional AI model |
 | AI service | An OpenAI compatible chat endpoint. A Gemini model is used in testing |
+| API testing | A Postman collection made by a Node.js script |
 | Evaluation | A Node.js script and a Python scoring script |
 | Hosting plan | Supabase for the database, Render for the API, Vercel for the website |
 
@@ -106,7 +148,6 @@ Health-Assistant/
   server/        Express API, database scripts, rule engine
   evaluation/    Scoring script for the answer sheet
   postman/       Postman collection of the API and the script that makes it
-
 ```
 
 Inside server: `database` holds the SQL files, and `src` holds config, controllers, data, middleware, models, prompts, routes, scripts and services.
@@ -123,7 +164,7 @@ Requirements: Node.js and PostgreSQL.
 ```
 cd server
 npm install
-node src/scripts/runSql.js database/schema.sql database/telemedicine.sql database/report_files.sql
+node src/scripts/runSql.js database/schema.sql database/telemedicine.sql database/report_files.sql database/daily_logs.sql
 ```
 
 5. Start the API.
@@ -142,7 +183,7 @@ npm run dev
 
 7. Open http://localhost:5173. The API runs on port 5000.
 
-The SQL files use IF NOT EXISTS, so the script can be run again without harm. It prints the table names when it finishes. Nine tables are expected.
+The SQL files use IF NOT EXISTS, so the script can be run again without harm. It prints the table names when it finishes. Ten tables are expected.
 
 ### Server environment variables
 
@@ -184,8 +225,15 @@ Run these from the server folder.
 |---|---|
 | node src/scripts/runSql.js file.sql ... | Applies SQL files to the database named by DATABASE_URL |
 | node src/scripts/makeAdmin.js email | Gives an existing account the admin role |
+| node src/scripts/checkPlausibility.js | Runs the test cases of the decimal point check and the urgent value check |
 | node src/scripts/runEvaluation.js | Reads the synthetic reports and writes predictions. Add --ai to allow the AI fallback |
 | python ../evaluation/scripts/score.py --split dev | Scores the predictions against the answer sheet |
+
+Run this from the main folder of the repository to make the Postman collection again.
+
+```
+node postman/generate.cjs
+```
 
 ## API overview
 
@@ -198,12 +246,24 @@ All routes start with /api. A JWT is sent in the Authorization header.
 | Profiles | GET, POST /profiles and PUT, DELETE /profiles/:id |
 | Reports | POST, GET /reports, GET, DELETE /reports/:id, GET /reports/:id/file, PUT /reports/:id/values/:valueId, POST /reports/:id/ask |
 | Trends | GET /trends, GET /trends/:testKey |
+| Daily logs | GET, POST /daily-logs and DELETE /daily-logs/:id |
 | Doctors | GET /doctors, GET /doctors/:id, GET and PUT /doctors/me |
 | Admin | GET /admin/doctors, PUT /admin/doctors/:id/status |
 | Sharing | POST /shares, GET /shares/report/:reportId, DELETE /shares/:id, GET /shares/incoming, GET /shares/incoming/:reportId, GET /shares/incoming/:reportId/file |
 | Consultations | GET, POST /consultations, GET /consultations/:id, POST /consultations/:id/messages, PUT /consultations/:id/close |
 
 Error codes: 400 invalid input, 401 not logged in, 403 role not allowed, 404 not found or not yours, 409 conflict, 413 file too large, 422 report could not be read, 429 too many requests.
+
+## API testing with Postman
+
+The postman folder holds a collection of 49 requests in 12 folders, one folder for each group of the API, with folders for negative tests and cleanup. Every request has a status test, and the daily log requests also check the flags and the urgency message.
+
+1. Import postman/CSE4104-7B-T06_APICollection.json into Postman.
+2. Set the baseUrl variable. The default is http://localhost:5000/api.
+3. Run the login request of a role before the requests of that role. The request saves the token in a variable, and later requests use it.
+4. Run the requests of a folder in order. Requests save ids such as profileId and reportId in variables for the next ones.
+
+The collection is made by postman/generate.cjs. Change the script and run it again, and do not edit the JSON file by hand.
 
 ## Security and privacy
 
@@ -214,6 +274,7 @@ Error codes: 400 invalid input, 401 not logged in, 403 role not allowed, 404 not
 5. The original report file is stored in the database. In the application it can be opened only by its owner and by a doctor with an active share, and it is deleted together with the report. The file is not encrypted separately, so anyone with access to the database could read it.
 6. Before text goes to the AI service, lines that look like personal details are dropped. These are lines with labels such as name, age, sex, phone, address or email, lines with an email address or a mobile number, and lines with a long ID number. This filter is not perfect. A name on a line without a label can still be sent, so the AI option is off by default and the user chooses it on every upload.
 7. Logs never contain report content. Secrets live only in environment files.
+8. Daily log entries are never sent to the AI service.
 
 This repository contains no real patient data. Development uses synthetic reports and test accounts. The answer sheet and the synthetic reports are kept outside version control.
 
@@ -221,7 +282,7 @@ This repository contains no real patient data. Development uses synthetic report
 
 1. **Reading values.** The text parser runs first. The AI is called only if the user allows it, the AI settings exist, and the parser found fewer than three values. Every value from the AI is checked against the report text. A number or a test name that is not in the text is dropped, and weak values are marked for the user to verify.
 2. **Follow up questions.** A patient can ask a short question about a report. The AI sees only the test names, values, ranges and flags. A question with diagnosis or medicine words never reaches the AI. An answer that contains such words, or a number that is not in the report, is replaced by a fixed refusal. The server adds the urgency message, never the AI.
-3. **What the AI never does.** It never decides high, low or normal, never decides what is urgent, never writes the explanations, and never writes the doctor notice.
+3. **What the AI never does.** It never decides high, low or normal, never decides what is urgent, never writes the explanations, and never writes the doctor notice. The daily health log does not use the AI at all.
 
 ### Evaluation
 
@@ -235,7 +296,7 @@ The website has a manifest, icons and a simple service worker. It keeps the app 
 
 | Part | Platform | Status |
 |---|---|---|
-| Database | Supabase PostgreSQL | Created, with all nine tables |
+| Database | Supabase PostgreSQL | Created, with nine tables. The daily_logs table still has to be added |
 | API | Render | In progress |
 | Website | Vercel | In progress |
 | Live website | Not available yet | |
@@ -245,7 +306,8 @@ Notes for deployment:
 1. Render cannot connect over IPv6, and the direct Supabase connection is IPv6 only on the free plan. Use the Supabase session pooler connection string as DATABASE_URL.
 2. Set DATABASE_SSL=true and NODE_ENV=production, and set CLIENT_URL to the website address without a trailing slash.
 3. Set VITE_API_URL on Vercel to the address of the Render API followed by /api.
-4. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
+4. Run node src/scripts/runSql.js database/daily_logs.sql with DATABASE_URL pointing to Supabase, so that the daily log page works on the live site.
+5. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
 
 ## Known limitations
 
@@ -260,6 +322,8 @@ Notes for deployment:
 9. Reading aloud needs a voice for the language on the device. Bangla voices are often missing on computers.
 10. The consultation chat refreshes every 8 seconds, which costs data on very slow networks. The main script file of the website is large, about 784 kilobytes before compression.
 11. Rate limit counters are kept in the memory of the server, so they restart with the server and are not shared between several instances. There is no server side logout, so a token stays valid until it expires.
-12. There are no automated tests yet. Testing uses scripts and a manual checklist.
+12. There are no automated tests yet. Testing uses scripts, the Postman collection and a manual checklist.
 13. Bangla explanations still need review by a person, and the safety checks have not been reviewed by a clinician.
 14. The decimal point check only looks for values far above the reference range. It cannot find a value that lost a digit and became smaller, and a value that is truly very high can be marked by mistake. The note is only a hint, so the user must compare it with the original report. The check never changes a flag, and an urgent value stays urgent.
+15. The ranges of the daily health log are general values for adults and have not been reviewed by a clinician. A doctor may set different targets for a patient. Flags and urgent messages appear only for a profile with a birth year and an age of 18 or more, so a profile without a birth year gets no warning for a dangerous daily value.
+16. Blood sugar in the daily log is entered in mmol/L only. A value from a meter that shows mg/dL must be converted first. Error messages from the server on the daily log form appear in English, even when the interface is in Bangla.
