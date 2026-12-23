@@ -46,6 +46,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Urgent value check and urgency banner | Done |
 | Verify marks for uncertain values, and user correction of values | Done |
 | Decimal point check. A value far above its reference range is compared with the same value divided by 10 or 100, and a note shows the possible original value for the user to verify. An urgent value gets a stronger note | Done |
+| Blood glucose written in mmol/L is converted for the check against the adult range and the urgent limits. The report keeps its own unit and the range is shown in that unit | Done |
 | Bangla and English explanations from fixed text, and a doctor notice on every result | Done |
 | Original file stored privately and shown beside the values | Done |
 | History, trend charts with plain language change notes, and a one page clinician summary | Done |
@@ -327,3 +328,4 @@ Notes for deployment:
 14. The decimal point check only looks for values far above the reference range. It cannot find a value that lost a digit and became smaller, and a value that is truly very high can be marked by mistake. The note is only a hint, so the user must compare it with the original report. The check never changes a flag, and an urgent value stays urgent.
 15. The ranges of the daily health log are general values for adults and have not been reviewed by a clinician. A doctor may set different targets for a patient. A profile that is under 18 gets no flags and no urgent messages, so a dangerous daily value of a child is not warned about. A profile without a birth year gets urgent messages only.
 16. Blood sugar in the daily log is entered in mmol/L only. A value from a meter that shows mg/dL must be converted first. Error messages from the server on the daily log form appear in English, even when the interface is in Bangla.
+17. Only blood glucose can be read in two units, mg/dL and mmol/L. A test in an unknown unit is shown as unchecked and is never marked normal. The urgent limits of blood glucose have not been verified by a clinician. When the report prints its own range, that range is used and the unit is not converted.

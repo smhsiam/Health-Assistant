@@ -61,6 +61,7 @@ const referenceRanges = [
     ],
     units: ['mg/dl'],
     ranges: { any: { low: 70, high: 99 } },
+    altUnits: [{ units: ['mmol/l'], factor: 18.016 }],
     verified: false,
   },
   {

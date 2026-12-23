@@ -1,5 +1,5 @@
 const criticalRanges = require('../data/criticalRanges');
-const { findTest, unitMatches } = require('./ruleEngine');
+const { findTest, findUnit } = require('./ruleEngine');
 
 const urgencyMessage = {
   en: 'One or more values are in a range that needs prompt medical attention. Please see a doctor soon.',
@@ -19,16 +19,19 @@ const checkCritical = (item) => {
   }
 
   const limits = criticalRanges.find((entry) => entry.key === test.key);
+  const unit = findUnit(test, item.unit);
 
-  if (!limits || !unitMatches(test, item.unit)) {
+  if (!limits || !unit) {
     return none;
   }
 
-  if (value < limits.low) {
+  const standard = value * unit.factor;
+
+  if (standard < limits.low) {
     return { isCritical: true, direction: 'low' };
   }
 
-  if (value > limits.high) {
+  if (standard > limits.high) {
     return { isCritical: true, direction: 'high' };
   }
 

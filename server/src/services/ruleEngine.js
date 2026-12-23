@@ -61,7 +61,35 @@ const findTest = (name) => {
   return null;
 };
 
-const unitMatches = (test, unit) => test.units.includes(normalizeUnit(unit));
+const findUnit = (test, unit) => {
+  const clean = normalizeUnit(unit);
+
+  if (test.units.includes(clean)) {
+    return { factor: 1 };
+  }
+
+  const other = (test.altUnits || []).find((entry) =>
+    entry.units.includes(clean)
+  );
+
+  return other ? { factor: other.factor } : null;
+};
+
+const unitMatches = (test, unit) => findUnit(test, unit) !== null;
+
+const roundOne = (number) => Math.round(number * 10) / 10;
+
+const scaleRange = (range, factor) => {
+  if (factor === 1) {
+    return range;
+  }
+
+  return {
+    low: range.low === null ? null : roundOne(range.low / factor),
+    high: range.high === null ? null : roundOne(range.high / factor),
+    source: range.source,
+  };
+};
 
 const classify = (value, low, high) => {
   if (low !== null && value < low) {
@@ -130,12 +158,14 @@ const evaluate = (item, profile) => {
     return result;
   }
 
-  if (!unitMatches(test, item.unit)) {
+  const unit = findUnit(test, item.unit);
+
+  if (!unit) {
     result.reason = 'unit_not_recognized';
     return result;
   }
 
-  const range = pickRange(test, person.sex);
+  const range = scaleRange(pickRange(test, person.sex), unit.factor);
   result.refLow = range.low;
   result.refHigh = range.high;
   result.rangeSource = range.source;
@@ -148,6 +178,7 @@ module.exports = {
   normalizeUnit,
   findTest,
   unitMatches,
+  findUnit,
   classify,
   isMinor,
   evaluate,
