@@ -227,6 +227,7 @@ Run these from the server folder.
 | node src/scripts/runSql.js file.sql ... | Applies SQL files to the database named by DATABASE_URL |
 | node src/scripts/makeAdmin.js email | Gives an existing account the admin role |
 | node src/scripts/checkPlausibility.js | Runs the test cases of the decimal point check and the urgent value check |
+| node src/scripts/checkUnits.js | Runs the test cases of the blood glucose unit conversion and its urgent limits |
 | node src/scripts/runEvaluation.js | Reads the synthetic reports and writes predictions. Add --ai to allow the AI fallback |
 | python ../evaluation/scripts/score.py --split dev | Scores the predictions against the answer sheet |
 
