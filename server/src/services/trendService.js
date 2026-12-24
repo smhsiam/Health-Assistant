@@ -11,7 +11,7 @@ const keyFor = (name, unit) => {
   const test = findTest(name);
   const base = test
     ? test.key
-    : `x_${normalizeName(name).replace(/ /g, '_')}`.slice(0, 100);
+    : `x_${normalizeName(name).replace(/ /g, '_').replace(/_+$/, '')}`.slice(0, 100);
   const unitPart = normalizeUnit(unit).replace(/[^a-z0-9]+/g, '_') || 'none';
   return `${base}__${unitPart}`.slice(0, 200);
 };

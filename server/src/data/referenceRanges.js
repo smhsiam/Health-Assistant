@@ -111,7 +111,7 @@ const referenceRanges = [
   {
     key: 'creatinine',
     category: 'kidney',
-    names: ['creatinine', 'serum creatinine'],
+    names: ['creatinine', 'serum creatinine', 's creatinine'],
     units: ['mg/dl'],
     ranges: {
       any: { low: 0.6, high: 1.3 },
