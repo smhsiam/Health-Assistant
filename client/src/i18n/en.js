@@ -620,6 +620,12 @@ const en = {
   ddFailed: 'The daily log could not be loaded',
   ddValueOne: 'value',
   ddNeedsOne: 'needs attention',
+  dgTitle: 'How your measurements change',
+  dgPick: 'Choose a measurement',
+  dgNeedMore: 'Add at least two entries of this measurement to see a chart.',
+  dgChartLabel: 'Chart of your daily measurements',
+  dgUpper: 'Upper pressure',
+  dgLower: 'Lower pressure',
 };
 
 export default en;

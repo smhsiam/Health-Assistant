@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import UrgencyBanner from '../components/UrgencyBanner';
 import DoctorNotice from '../components/DoctorNotice';
+import DailyChart from '../components/DailyChart';
 
 const flagIcons = {
   normal: 'fa-check',
@@ -431,6 +432,10 @@ function DailyLog() {
             </table>
           </div>
         </>
+      )}
+
+      {!loadError && !loading && logs.length > 0 && (
+        <DailyChart logs={logs} />
       )}
 
       <DoctorNotice />
