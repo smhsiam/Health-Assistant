@@ -54,6 +54,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Follow up questions about a report, answered by the AI with filters and rate limits | Done |
 | A list of questions to ask the doctor, made from the flagged values | Done |
 | Daily health log. Blood pressure, pulse, blood sugar, weight and temperature, with rule based flags and an urgency message for urgent values | In progress. The table, the API, the page and the Postman tests are built, and testing continues |
+| Chart of the daily measurements on the daily log page, one chart for each measurement, with dots in the colour of the flag | Done |
 | Dashboard with live counts, the values that need attention, the latest reports and the latest daily measurement | Done |
 | Read the explanations aloud | Done, but it needs a voice for the language on the device. Computers often have no Bangla voice |
 | Camera button on the upload page for phones | Done |
@@ -106,6 +107,10 @@ An urgent value raises the same urgency message as an urgent report value. It te
 These ranges are general values for adults, written by the team. They have not been reviewed by a clinician. Flags of high, low and normal are shown only for a profile that has a birth year and is 18 years old or more. A profile without a birth year gets no flags, but an urgent value still raises the urgency message, because a dangerous value is dangerous at any age. A profile that is under 18 gets neither flags nor urgent messages, because the ranges are for adults. In both cases the values are saved and shown.
 
 Daily log entries belong to the account and are filtered by the owner on every query. They are never sent to the AI service. Deleting a profile or an account deletes its entries.
+
+### Chart
+
+Below the table, a chart shows how one measurement changes over time. The user chooses upper pressure, lower pressure, pulse, blood sugar, weight or temperature. A chart needs at least two entries of the chosen measurement. When a day has more than one entry, the entries are numbered on the date axis. Each dot has the colour of its flag, and a dot is grey when there is no flag, as for weight and for a profile that gets no flags. The chart has no band for the normal range, because the ranges live on the server.
 
 ## Telemedicine extension
 
@@ -330,3 +335,4 @@ Notes for deployment:
 15. The ranges of the daily health log are general values for adults and have not been reviewed by a clinician. A doctor may set different targets for a patient. A profile that is under 18 gets no flags and no urgent messages, so a dangerous daily value of a child is not warned about. A profile without a birth year gets urgent messages only.
 16. Blood sugar in the daily log is entered in mmol/L only. A value from a meter that shows mg/dL must be converted first. Error messages from the server on the daily log form appear in English, even when the interface is in Bangla.
 17. Only blood glucose can be read in two units, mg/dL and mmol/L. A test in an unknown unit is shown as unchecked and is never marked normal. The urgent limits of blood glucose have not been verified by a clinician. When the report prints its own range, that range is used and the unit is not converted.
+18. The chart of the daily health log is made from the latest 60 entries, so older entries do not appear in it. It shows no band for the normal range.
