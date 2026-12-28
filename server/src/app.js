@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const authRoutes = require('./routes/authRoutes');
 const doctorAuthRoutes = require('./routes/doctorAuthRoutes');
 const doctorRoutes = require('./routes/doctorRoutes');
@@ -18,6 +19,7 @@ const app = express();
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json({ limit: '100kb' }));

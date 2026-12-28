@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
 const emailPattern = /^\S+@\S+\.\S+$/;
-const bmdcPattern = /^[A-Za-z0-9-]{3,30}$/;
+const dummyHash = bcrypt.hashSync('not-a-real-password-1', 12);
 
 const makeToken = (user) =>
   jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
@@ -60,7 +60,7 @@ const register = async (req, res, next) => {
         .json({ message: 'An account with this email already exists' });
     }
 
-    const passwordHash = await bcrypt.hash(account.password, 10);
+    const passwordHash = await bcrypt.hash(account.password, 12);
     const user = await userModel.createWithProfile(
       account.name,
       account.email,
@@ -142,10 +142,11 @@ const login = async (req, res, next) => {
       return res.status(400).json({ message: 'Enter your email and password' });
     }
 
-    const user = await userModel.findByEmail(email);
-    const matches = user
-      ? await bcrypt.compare(password, user.password_hash)
-      : false;
+        const user = await userModel.findByEmail(email);
+    const matches = await bcrypt.compare(
+      password,
+      user ? user.password_hash : dummyHash
+    );
 
     if (!matches) {
       return res.status(401).json({ message: 'Incorrect email or password' });
