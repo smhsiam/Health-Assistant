@@ -44,17 +44,7 @@ const linksFor = (role) => {
   return patientLinks;
 };
 
-const chipTarget = (role) => {
-  if (role === 'doctor') {
-    return '/doctor/profile';
-  }
-
-  if (role === 'admin') {
-    return '/admin/doctors';
-  }
-
-  return '/profiles';
-};
+const chipTarget = () => '/account';
 
 function Navbar() {
   const { lang, changeLanguage, t } = useLanguage();
@@ -113,7 +103,7 @@ function Navbar() {
                 <Link
                   to={chipTarget(role)}
                   className="user-chip"
-                  aria-label={t('profilesTitle')}
+                  aria-label={t('acNav')}
                 >
                   <i className="fa-solid fa-user"></i>
                   {user.name.split(' ')[0]}

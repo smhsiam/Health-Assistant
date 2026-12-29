@@ -13,6 +13,7 @@ import Summary from './pages/Summary';
 import History from './pages/History';
 import Trends from './pages/Trends';
 import DailyLog from './pages/DailyLog';
+import Account from './pages/Account';
 import Profiles from './pages/Profiles';
 import Doctors from './pages/Doctors';
 import DoctorProfile from './pages/DoctorProfile';
@@ -41,6 +42,7 @@ const titleKeys = [
   ['/history', 'history'],
   ['/trends', 'trends'],
   ['/daily-log', 'dlNav'],
+  ['/account', 'acNav'],
   ['/profiles', 'profilesTitle'],
   ['/doctors', 'tmNavDoctors'],
   ['/doctor/shared', 'tsNavShared'],
@@ -145,6 +147,16 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute roles={allRoles}>
+                <Account />
+              </ProtectedRoute>
+            }
+          />
+          
           <Route
             path="/profiles"
             element={

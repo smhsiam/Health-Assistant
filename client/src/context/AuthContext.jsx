@@ -20,6 +20,9 @@ const clearSession = () => {
   sessionStorage.removeItem('user');
 };
 
+const currentStore = () =>
+  localStorage.getItem('token') ? localStorage : sessionStorage;
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(readUser);
 
@@ -50,6 +53,18 @@ export const AuthProvider = ({ children }) => {
     saveSession(response.data, true);
   };
 
+  const updateUser = (nextUser) => {
+    currentStore().setItem('user', JSON.stringify(nextUser));
+    setUser(nextUser);
+  };
+
+  const replaceSession = (data) => {
+    const store = currentStore();
+    store.setItem('token', data.token);
+    store.setItem('user', JSON.stringify(data.user));
+    setUser(data.user);
+  };
+
   const logout = () => {
     clearSession();
     setUser(null);
@@ -57,7 +72,15 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, login, register, registerDoctor, logout }}
+      value={{
+        user,
+        login,
+        register,
+        registerDoctor,
+        updateUser,
+        replaceSession,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

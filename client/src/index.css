@@ -4612,3 +4612,13 @@ h3.dbd-note {
 .dbd-card .result-actions {
   margin-top: 14px;
 }
+
+.account-grid {
+  display: grid;
+  gap: 24px;
+  max-width: 640px;
+}
+
+.account-grid .trend-card {
+  margin: 0;
+}
