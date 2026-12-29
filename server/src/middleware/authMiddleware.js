@@ -24,7 +24,15 @@ const protect = async (req, res, next) => {
       return res.status(401).json({ message: 'Please login to continue' });
     }
 
-    req.user = user;
+    const { token_version: tokenVersion, ...publicFields } = user;
+
+    if ((decoded.v || 0) !== tokenVersion) {
+      return res
+        .status(401)
+        .json({ message: 'Your session has ended. Please login again' });
+    }
+
+    req.user = publicFields;
     next();
   } catch (error) {
     next(error);

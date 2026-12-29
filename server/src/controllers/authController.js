@@ -3,12 +3,19 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
 const emailPattern = /^\S+@\S+\.\S+$/;
+const bmdcPattern = /^[A-Za-z0-9-]{3,30}$/;
 const dummyHash = bcrypt.hashSync('not-a-real-password-1', 12);
+const MAX_FAILURES = 5;
+
+const lockedMessage =
+  'Too many wrong attempts for this account. Please try again in 15 minutes';
 
 const makeToken = (user) =>
-  jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
+  jwt.sign(
+    { id: user.id, v: user.token_version || 0 },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+  );
 
 const publicUser = (user) => ({
   id: user.id,
@@ -16,6 +23,15 @@ const publicUser = (user) => ({
   email: user.email,
   role: user.role,
 });
+
+const passwordIsStrong = (password) =>
+  password.length >= 8 &&
+  password.length <= 72 &&
+  /[A-Za-z]/.test(password) &&
+  /\d/.test(password);
+
+const passwordRule =
+  'Use 8 to 72 characters with at least one letter and one number';
 
 const readAccount = (body) => {
   const name = String(body.name || '').trim();
@@ -30,16 +46,8 @@ const readAccount = (body) => {
     return { error: 'Enter a valid email address' };
   }
 
-  const strongEnough =
-    password.length >= 8 &&
-    password.length <= 72 &&
-    /[A-Za-z]/.test(password) &&
-    /\d/.test(password);
-
-  if (!strongEnough) {
-    return {
-      error: 'Use 8 to 72 characters with at least one letter and one number',
-    };
+  if (!passwordIsStrong(password)) {
+    return { error: passwordRule };
   }
 
   return { name, email, password };
@@ -106,7 +114,7 @@ const registerDoctor = async (req, res, next) => {
         .json({ message: 'An account with this email already exists' });
     }
 
-    const passwordHash = await bcrypt.hash(account.password, 10);
+    const passwordHash = await bcrypt.hash(account.password, 12);
     const user = await userModel.createDoctor({
       name: account.name,
       email: account.email,
@@ -142,14 +150,26 @@ const login = async (req, res, next) => {
       return res.status(400).json({ message: 'Enter your email and password' });
     }
 
-        const user = await userModel.findByEmail(email);
+    const user = await userModel.findByEmail(email);
+
+    if (user && user.is_locked) {
+      return res.status(429).json({ message: lockedMessage });
+    }
+
     const matches = await bcrypt.compare(
       password,
       user ? user.password_hash : dummyHash
     );
 
     if (!matches) {
+      if (user) {
+        await userModel.recordFailure(user.id, MAX_FAILURES);
+      }
       return res.status(401).json({ message: 'Incorrect email or password' });
+    }
+
+    if (user.failed_attempts > 0 || user.locked_until) {
+      await userModel.clearFailures(user.id);
     }
 
     res.json({ token: makeToken(user), user: publicUser(user) });
@@ -162,4 +182,84 @@ const me = (req, res) => {
   res.json({ user: req.user });
 };
 
-module.exports = { register, registerDoctor, login, me };
+const updateMe = async (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+
+    if (!name || name.length > 100) {
+      return res.status(400).json({ message: 'Enter your full name' });
+    }
+
+    const user = await userModel.updateName(req.user.id, name);
+    res.json({ user: publicUser(user) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    const currentPassword = String(req.body.currentPassword || '');
+    const newPassword = String(req.body.newPassword || '');
+
+    if (!currentPassword) {
+      return res
+        .status(400)
+        .json({ message: 'Enter your current password' });
+    }
+
+    if (!passwordIsStrong(newPassword)) {
+      return res.status(400).json({ message: passwordRule });
+    }
+
+    if (newPassword === currentPassword) {
+      return res
+        .status(400)
+        .json({ message: 'The new password must be different' });
+    }
+
+    const account = await userModel.findByEmail(req.user.email);
+
+    if (account.is_locked) {
+      return res.status(429).json({ message: lockedMessage });
+    }
+
+    const matches = await bcrypt.compare(
+      currentPassword,
+      account.password_hash
+    );
+
+    if (!matches) {
+      await userModel.recordFailure(account.id, MAX_FAILURES);
+      return res
+        .status(400)
+        .json({ message: 'Your current password is not correct' });
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const user = await userModel.setPassword(account.id, passwordHash);
+
+    res.json({ token: makeToken(user), user: publicUser(user) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const logoutAll = async (req, res, next) => {
+  try {
+    await userModel.bumpVersion(req.user.id);
+    res.json({ message: 'You were logged out everywhere' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  register,
+  registerDoctor,
+  login,
+  me,
+  updateMe,
+  changePassword,
+  logoutAll,
+};
