@@ -54,6 +54,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Follow up questions about a report, answered by the AI with filters and rate limits | Done |
 | A list of questions to ask the doctor, made from the flagged values | Done |
 | Daily health log. Blood pressure, pulse, blood sugar, weight and temperature, with rule based flags and an urgency message for urgent values | In progress. The table, the API, the page and the Postman tests are built, and testing continues |
+| Account page. Change the name and the password, and log out of every device. A password change ends all earlier sessions | Done |
 | Chart of the daily measurements on the daily log page, one chart for each measurement, with dots in the colour of the flag | Done |
 | Dashboard with live counts, the values that need attention, the latest reports and the latest daily measurement | Done |
 | Read the explanations aloud | Done, but it needs a voice for the language on the device. Computers often have no Bangla voice |
@@ -170,7 +171,7 @@ Requirements: Node.js and PostgreSQL.
 ```
 cd server
 npm install
-node src/scripts/runSql.js database/schema.sql database/telemedicine.sql database/report_files.sql database/daily_logs.sql
+node src/scripts/runSql.js database/schema.sql database/telemedicine.sql database/report_files.sql database/daily_logs.sql database/account_security.sql
 ```
 
 5. Start the API.
@@ -249,7 +250,7 @@ All routes start with /api. A JWT is sent in the Authorization header.
 | Group | Routes |
 |---|---|
 | Health | GET /health |
-| Auth | POST /auth/register, POST /auth/register-doctor, POST /auth/login, GET /auth/me |
+| Auth | POST /auth/register, POST /auth/register-doctor, POST /auth/login, GET /auth/me, PUT /auth/me, PUT /auth/password, POST /auth/logout-all |
 | Profiles | GET, POST /profiles and PUT, DELETE /profiles/:id |
 | Reports | POST, GET /reports, GET, DELETE /reports/:id, GET /reports/:id/file, PUT /reports/:id/values/:valueId, POST /reports/:id/ask |
 | Trends | GET /trends, GET /trends/:testKey |
@@ -263,18 +264,19 @@ Error codes: 400 invalid input, 401 not logged in, 403 role not allowed, 404 not
 
 ## API testing with Postman
 
-The postman folder holds a collection of 49 requests in 12 folders, one folder for each group of the API, with folders for negative tests and cleanup. Every request has a status test, and the daily log requests also check the flags and the urgency message.
+The postman folder holds a collection of 59 requests in 13 folders, one folder for each group of the API, with folders for negative tests and cleanup. Every request has a status test, and the daily log requests also check the flags and the urgency message.
 
 1. Import postman/CSE4104-7B-T06_APICollection.json into Postman.
 2. Set the baseUrl variable. The default is http://localhost:5000/api.
 3. Run the login request of a role before the requests of that role. The request saves the token in a variable, and later requests use it.
 4. Run the requests of a folder in order. Requests save ids such as profileId and reportId in variables for the next ones.
+5. Run the Account folder last and in one go. It changes the password of the test patient and changes it back, and its last requests end the session.
 
 The collection is made by postman/generate.cjs. Change the script and run it again, and do not edit the JSON file by hand.
 
 ## Security and privacy
 
-1. Passwords are stored only as bcrypt hashes. Tokens are signed and expire. The role is read from the database on every request.
+1. Passwords are stored only as bcrypt hashes with a cost of 12. Tokens are signed and expire. The role is read from the database on every request.
 2. Rate limits apply to all routes, with stricter limits on registration, login, upload and follow up questions.
 3. Uploads accept only PDF, JPG and PNG, within a size limit, with random file names and a check of the first bytes of the file.
 4. Every query filters by the owner. A resource that belongs to someone else returns 404. Doctor routes and patient routes accept different roles.
@@ -282,6 +284,10 @@ The collection is made by postman/generate.cjs. Change the script and run it aga
 6. Before text goes to the AI service, lines that look like personal details are dropped. These are lines with labels such as name, age, sex, phone, address or email, lines with an email address or a mobile number, and lines with a long ID number. This filter is not perfect. A name on a line without a label can still be sent, so the AI option is off by default and the user chooses it on every upload.
 7. Logs never contain report content. Secrets live only in environment files.
 8. Daily log entries are never sent to the AI service.
+9. Every token carries a version number of the account. A password change or the log out everywhere button raises the number, so every earlier token is refused at once, and a stolen token stops working.
+10. After 5 wrong passwords in a row, an account is locked for 15 minutes, even for the right password. This is on top of the limit for each address. A wrong password costs the same time whether the email exists or not, so the time of an answer does not show which emails are registered.
+11. The API sends security headers through helmet. The website sends a basic set of headers through vercel.json. It sends no Content-Security-Policy, because the pages load fonts and icons from other websites, and a wrong policy would break the site.
+12. The code does not insert user text as HTML, and npm audit reported no known vulnerability in the production packages when this was written.
 
 This repository contains no real patient data. Development uses synthetic reports and test accounts. The answer sheet and the synthetic reports are kept outside version control.
 
@@ -303,7 +309,7 @@ The website has a manifest, icons and a simple service worker. It keeps the app 
 
 | Part | Platform | Status |
 |---|---|---|
-| Database | Supabase PostgreSQL | Created, with nine tables. The daily_logs table still has to be added |
+| Database | Supabase PostgreSQL | Created, with nine tables. The daily_logs table and the account security columns still have to be added |
 | API | Render | In progress |
 | Website | Vercel | In progress |
 | Live website | Not available yet | |
@@ -313,7 +319,7 @@ Notes for deployment:
 1. Render cannot connect over IPv6, and the direct Supabase connection is IPv6 only on the free plan. Use the Supabase session pooler connection string as DATABASE_URL.
 2. Set DATABASE_SSL=true and NODE_ENV=production, and set CLIENT_URL to the website address without a trailing slash.
 3. Set VITE_API_URL on Vercel to the address of the Render API followed by /api.
-4. Run node src/scripts/runSql.js database/daily_logs.sql with DATABASE_URL pointing to Supabase, so that the daily log page works on the live site.
+4. Run node src/scripts/runSql.js database/daily_logs.sql database/account_security.sql with DATABASE_URL pointing to Supabase. Without the second file, nobody can log in on the live site, because the server reads the token version of the account.
 5. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
 
 ## Known limitations
@@ -328,7 +334,7 @@ Notes for deployment:
 8. The original files are stored in the database without separate encryption.
 9. Reading aloud needs a voice for the language on the device. Bangla voices are often missing on computers.
 10. The consultation chat refreshes every 8 seconds, which costs data on very slow networks. The main script file of the website is large, about 784 kilobytes before compression.
-11. Rate limit counters are kept in the memory of the server, so they restart with the server and are not shared between several instances. There is no server side logout, so a token stays valid until it expires.
+11. Rate limit counters are kept in the memory of the server, so they restart with the server and are not shared between several instances. The plain logout button only removes the token from the browser. A token stays valid until it expires, unless the user changes the password or uses log out everywhere.
 12. There are no automated tests yet. Testing uses scripts, the Postman collection and a manual checklist.
 13. Bangla explanations still need review by a person, and the safety checks have not been reviewed by a clinician.
 14. The decimal point check only looks for values far above the reference range. It cannot find a value that lost a digit and became smaller, and a value that is truly very high can be marked by mistake. The note is only a hint, so the user must compare it with the original report. The check never changes a flag, and an urgent value stays urgent.
@@ -336,3 +342,7 @@ Notes for deployment:
 16. Blood sugar in the daily log is entered in mmol/L only. A value from a meter that shows mg/dL must be converted first. Error messages from the server on the daily log form appear in English, even when the interface is in Bangla.
 17. Only blood glucose can be read in two units, mg/dL and mmol/L. A test in an unknown unit is shown as unchecked and is never marked normal. The urgent limits of blood glucose have not been verified by a clinician. When the report prints its own range, that range is used and the unit is not converted.
 18. The chart of the daily health log is made from the latest 60 entries, so older entries do not appear in it. It shows no band for the normal range.
+19. The email of an account cannot be changed, because the site cannot send a message to check a new address.
+20. The account lock can be used against the owner. Someone who knows an email can lock that account for 15 minutes by typing wrong passwords.
+21. The token is kept in the browser storage and not in a cookie, so a script that runs inside the page could read it. The code inserts no user text as HTML, which keeps this risk low, but it does not remove it.
+22. There is no check by email, no two step login and no password reset by email. The security work was made by the team and was not tested by an outside expert.

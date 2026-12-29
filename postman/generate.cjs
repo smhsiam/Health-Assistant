@@ -17,6 +17,7 @@ const groups = [
   'Consultations',
   'Negative tests',
   'Cleanup',
+  'Account',
 ];
 
 const defs = [];
@@ -405,6 +406,76 @@ add('Cleanup', 'Delete the urgent daily entry', 'DELETE', 'daily-logs/{{urgentLo
   status: 200,
   access: 'Owner',
   note: 'Deletes the entry saved by the second daily log request.',
+});
+
+const changedPassword = 'Changed54321';
+
+add('Account', 'Log in as a patient for the account tests', 'POST', 'auth/login', {
+  auth: false,
+  status: 200,
+  access: 'Public',
+  note: 'Run the Authentication folder first, so that the patient exists. Saves the token. Run the whole Account folder in order and in one go, because it changes the password of the test patient and then changes it back.',
+  body: patient,
+  save: ["if (data.token) { pm.collectionVariables.set('token', data.token); }"],
+});
+add('Account', 'Change the name', 'PUT', 'auth/me', {
+  status: 200,
+  access: 'Any logged in user',
+  note: 'Changes the name of the account. The name of the own health profile changes with it.',
+  body: { name: 'Test Patient Renamed' },
+  check: [
+    "pm.test('The new name is returned', function () {",
+    "  pm.expect(pm.response.json().user.name).to.eql('Test Patient Renamed');",
+    '});',
+  ],
+});
+add('Account', 'Change the name back', 'PUT', 'auth/me', {
+  status: 200,
+  access: 'Any logged in user',
+  note: 'Puts the original name back.',
+  body: { name: 'Test Patient' },
+});
+add('Account', 'Empty name', 'PUT', 'auth/me', {
+  status: 400,
+  access: 'Any logged in user',
+  note: 'A name with only spaces is rejected.',
+  body: { name: '   ' },
+});
+add('Account', 'Wrong current password', 'PUT', 'auth/password', {
+  status: 400,
+  access: 'Any logged in user',
+  note: 'The answer is 400 and not 401 on purpose, because the website logs the user out on a 401. Wrong attempts count towards the account lock.',
+  body: { currentPassword: 'Wrong12345', newPassword: changedPassword },
+});
+add('Account', 'Weak new password', 'PUT', 'auth/password', {
+  status: 400,
+  access: 'Any logged in user',
+  note: 'The new password rule is 8 to 72 characters with a letter and a number.',
+  body: { currentPassword: patient.password, newPassword: 'abc' },
+});
+add('Account', 'Change the password', 'PUT', 'auth/password', {
+  status: 200,
+  access: 'Any logged in user',
+  note: 'Returns a new token and saves it. Every earlier token stops working at once.',
+  body: { currentPassword: patient.password, newPassword: changedPassword },
+  save: ["if (data.token) { pm.collectionVariables.set('token', data.token); }"],
+});
+add('Account', 'Change the password back', 'PUT', 'auth/password', {
+  status: 200,
+  access: 'Any logged in user',
+  note: 'Puts the original password back and saves the new token. If a run stops before this request, run it by hand or log in with the changed password.',
+  body: { currentPassword: changedPassword, newPassword: patient.password },
+  save: ["if (data.token) { pm.collectionVariables.set('token', data.token); }"],
+});
+add('Account', 'Log out everywhere', 'POST', 'auth/logout-all', {
+  status: 200,
+  access: 'Any logged in user',
+  note: 'Ends every session of the account, including this one. Keep this request last.',
+});
+add('Account', 'Session after logging out everywhere', 'GET', 'auth/me', {
+  status: 401,
+  access: 'Any logged in user',
+  note: 'The token that was valid a moment ago is refused.',
 });
 
 const buildItem = (def) => {
