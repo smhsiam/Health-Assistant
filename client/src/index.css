@@ -4571,6 +4571,7 @@ footer.ft{background:#0F3D47;color:#F4F8FA;margin-top:48px;padding:0}
     flex-direction: column;
     display: none;
     margin: 0;
+    
   }
 
   .site-header .nav-links.open {
@@ -4621,4 +4622,82 @@ h3.dbd-note {
 
 .account-grid .trend-card {
   margin: 0;
+}
+
+@media (min-width: 1201px) and (max-width: 1599px) {
+.site-header .navbar-inner {
+display: flex;
+align-items: center;
+flex-wrap: nowrap;
+height: 68px;
+gap: 14px;
+padding-top: 0;
+padding-bottom: 0;
+}
+
+  .site-header .nav-links,
+.site-header .nav-links.open {
+display: flex;
+align-items: center;
+flex-direction: row;
+flex-basis: auto;
+flex-wrap: nowrap;
+order: 0;
+gap: 2px;
+margin: 0;
+}
+
+  .site-header .nav-links a {
+padding: 8px 8px;
+font-size: 0.8125rem;
+white-space: nowrap;
+}
+
+  .site-header .nav-actions {
+display: flex;
+align-items: center;
+flex-shrink: 0;
+order: 0;
+margin-left: auto;
+gap: 8px;
+}
+
+  .site-header .menu-btn {
+display: none;
+}
+}
+
+@media (max-width: 1200px) {
+.site-header .navbar-inner {
+display: flex;
+align-items: center;
+flex-wrap: wrap;
+height: auto;
+padding-top: 10px;
+padding-bottom: 10px;
+gap: 10px;
+}
+
+  .site-header .nav-actions {
+display: flex;
+align-items: center;
+order: 2;
+margin-left: auto;
+}
+
+  .site-header .nav-links {
+order: 4;
+flex-basis: 100%;
+flex-direction: column;
+display: none;
+margin: 0;
+}
+
+  .site-header .nav-links.open {
+display: flex;
+}
+
+  .site-header .menu-btn {
+display: inline-flex;
+}
 }
