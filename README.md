@@ -322,6 +322,7 @@ Notes for deployment:
 4. Run node src/scripts/runSql.js database/daily_logs.sql database/account_security.sql with DATABASE_URL pointing to Supabase. Without the second file, nobody can log in on the live site, because the server reads the token version of the account.
 5. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
 6. CLIENT_URL must match the address of the website exactly, with no slash at the end. A slash or a different address makes the browser block every request.
+7. The live site has the AI switched on through three environment variables on Render. Remove them to switch the AI off, and the rest of the site keeps working.
 
 ## Known limitations
 
