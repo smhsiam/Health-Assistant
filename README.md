@@ -66,7 +66,7 @@ The rules table covers 18 tests in six categories: blood count, kidney, choleste
 | Written consultations between a patient and a verified doctor | Done |
 | Postman collection of the API, with a status test on every request | Done |
 | Evaluation on a hand made answer sheet | In progress |
-| Deployment on Supabase, Render and Vercel | In progress |
+| Deployment on Supabase, Render and Vercel | Done. The AI features are switched on in the live site |
 | Compare two reports side by side | Planned |
 | Reports with several pages | Planned |
 | Usage counts for the admin | Planned |
@@ -309,10 +309,10 @@ The website has a manifest, icons and a simple service worker. It keeps the app 
 
 | Part | Platform | Status |
 |---|---|---|
-| Database | Supabase PostgreSQL | Created, with nine tables. The daily_logs table and the account security columns still have to be added |
-| API | Render | In progress |
-| Website | Vercel | In progress |
-| Live website | Not available yet | |
+| Database | Supabase PostgreSQL | Live, with ten tables and the account security columns |
+| API | Render | Live |
+| Website | Vercel | Live |
+| Live website | https://health-assistant-two-theta.vercel.app | Open it before a demonstration |
 
 Notes for deployment:
 
@@ -321,6 +321,7 @@ Notes for deployment:
 3. Set VITE_API_URL on Vercel to the address of the Render API followed by /api.
 4. Run node src/scripts/runSql.js database/daily_logs.sql database/account_security.sql with DATABASE_URL pointing to Supabase. Without the second file, nobody can log in on the live site, because the server reads the token version of the account.
 5. Free plans pause idle services. Open the site before a demonstration, because the first request after a pause can take about a minute.
+6. CLIENT_URL must match the address of the website exactly, with no slash at the end. A slash or a different address makes the browser block every request.
 
 ## Known limitations
 
